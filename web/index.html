@@ -3,203 +3,234 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What does "active customer" mean? · Enterprise Data to AI</title>
-<meta name="description" content="Three dashboards, three answers. A small, verifiable demo of turning conflicting business logic into a reviewed semantic model that an AI assistant answers from.">
+<title>What does “active customer” mean? · Enterprise Data to AI</title>
+<meta name="description" content="Three reports define 'active customer' three ways. A small, checkable demo of reviewing business definitions into a semantic model and answering questions only from the approved one.">
 <style>
   :root {
-    --bg: #f7f6f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #e3e1da;
-    --a: #2f6fdf; --b: #d9822b; --c: #1f9d7a; --warn: #b4452f; --ok: #1f7a4d; --soft: #f0efe9;
+    --bg: #fbfbfa; --surface: #ffffff; --ink: #1a1a19; --muted: #66655f; --faint: #8d8c85; --line: #e4e3de;
+    --accent: #1f5fbf; --accent-soft: #e9f0fb; --ok: #1d6b45; --warn: #9a3b26; --hold: #8a5a12;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #151513; --panel: #1e1e1b; --ink: #ecebe6; --muted: #a09e96; --line: #33322e; --soft: #262622;
-            --a: #6f9cf0; --b: #e8a25e; --c: #4cc3a0; --warn: #e07a63; --ok: #59c08a; }
+    :root { --bg: #161615; --surface: #1d1d1c; --ink: #ecebe7; --muted: #a8a7a0; --faint: #85847d; --line: #34332f;
+            --accent: #7aa7f0; --accent-soft: #1f2a3d; --ok: #6cc595; --warn: #ef8f78; --hold: #e2b062; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
-  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 80px; }
-  header h1 { font-size: clamp(28px, 4.5vw, 44px); line-height: 1.1; margin: 8px 0 12px; letter-spacing: -0.02em; }
-  header p.lede { font-size: 19px; color: var(--muted); max-width: 720px; margin: 0; }
-  .eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line);
-           color: var(--muted); background: var(--panel); margin-left: 6px; vertical-align: middle; }
-  section { margin-top: 48px; }
-  h2 { font-size: 22px; margin: 0 0 4px; }
-  h2 .n { color: var(--muted); font-weight: 500; margin-right: 6px; }
-  .sub { color: var(--muted); margin: 0 0 18px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
-          border-top: 4px solid var(--k, var(--line)); cursor: default; transition: box-shadow .15s; }
-  .card:hover, .card.hot { box-shadow: 0 2px 14px rgba(0,0,0,.08); }
-  .card .src { font-size: 13px; color: var(--muted); }
-  .card .obj { font-weight: 600; margin: 2px 0 8px; }
-  .card .big { font-size: 52px; font-weight: 700; line-height: 1; color: var(--k); letter-spacing: -0.03em; }
-  .card .unit { color: var(--muted); font-size: 14px; }
-  code, pre { font-family: var(--mono); font-size: 12.5px; }
-  pre { background: var(--soft); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre-wrap;
-        word-break: break-word; margin: 10px 0 0; }
-  .pill { display: inline-block; font-size: 12px; border-radius: 999px; padding: 1px 9px; font-weight: 600; }
-  .pill.proposed { background: var(--soft); color: var(--muted); }
-  .pill.approved { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
-  .pill.clarify { background: color-mix(in srgb, var(--b) 18%, transparent); color: var(--b); }
-  .pill.limitation { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
-  .pill.answered { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
-  table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line);
-          border-radius: 12px; overflow: hidden; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
-  tr:last-child td { border-bottom: 0; }
-  td.mono { font-family: var(--mono); font-size: 13px; }
-  tr.counted td { background: color-mix(in srgb, var(--k) 12%, transparent); }
-  tr.dim td { color: var(--muted); }
-  .marks { display: flex; gap: 4px; }
-  .mark { width: 10px; height: 10px; border-radius: 3px; background: var(--line); }
-  .mark.on { background: var(--k); }
-  .legend { color: var(--muted); font-size: 13px; margin-top: 8px; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-  .review-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
-  @media (max-width: 760px) { .review-grid { grid-template-columns: 1fr; } }
-  label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line);
-              border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
-  label.opt:has(input:checked) { border-color: var(--k); box-shadow: inset 0 0 0 1px var(--k); }
-  label.opt .v { margin-left: auto; font-weight: 700; color: var(--k); font-size: 20px; }
-  input[type=text], select { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
-                             background: var(--bg); color: var(--ink); width: 100%; }
-  button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer;
-           background: var(--ink); color: var(--bg); }
-  button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+         font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 20px 72px; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code, pre, .mono { font-family: var(--mono); font-size: 13px; }
+
+  .crumb { font-size: 13px; color: var(--muted); }
+  h1 { font-size: 28px; line-height: 1.25; font-weight: 650; margin: 6px 0 10px; letter-spacing: -0.01em; }
+  .intro { max-width: 680px; margin: 0; }
+  .meta { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .meta span + span::before { content: "·"; margin: 0 8px; color: var(--faint); }
+
+  section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+  h2 { font-size: 18px; font-weight: 650; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 14px; max-width: 680px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  .frame { border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; background: var(--surface); }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.c, th.c { text-align: center; }
+
+  .letter { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--line);
+            border-radius: 4px; font-weight: 650; font-size: 12px; background: var(--bg); flex: none; }
+  #defs tbody tr { cursor: pointer; }
+  #defs tbody tr:hover td { background: var(--bg); }
+  #defs tbody tr[aria-selected="true"] td { background: var(--accent-soft); }
+  #defs tbody tr[aria-selected="true"] .letter { border-color: var(--accent); color: var(--accent); }
+  .src-type { color: var(--muted); font-size: 13px; }
+  .mobile { display: none; }
+  @media (max-width: 640px) { #defs .wide { display: none; } #defs .mobile { display: block; }
+    #defs th, #defs td { padding: 8px 6px; } #defs td.srccell { overflow-wrap: anywhere; } #defs td.num .src-type { white-space: normal; } }
+  td.num .src-type { white-space: nowrap; }
+  .big { font-size: 20px; font-weight: 650; }
+  .status { font-size: 13px; white-space: nowrap; }
+  .status.approved { color: var(--ok); font-weight: 600; }
+  .status.proposed { color: var(--muted); }
+
+  .logic { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .logic { grid-template-columns: 1fr; } }
+  .logic > div { min-width: 0; }
+  .logic h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  pre { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 0;
+        overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  #rows tr.in td { background: var(--accent-soft); }
+  #rows tr.out td { color: var(--faint); }
+  .dash { color: var(--faint); }
+  .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+
+  .review { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+  @media (max-width: 760px) { .review { grid-template-columns: 1fr; } }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .choice:last-of-type { border-bottom: 0; }
+  .choice input { margin-top: 4px; }
+  .choice .n { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .choice small { display: block; color: var(--muted); font-size: 13px; }
+  label.field { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+  input[type=text], select { font: inherit; padding: 8px 10px; min-height: 38px; border: 1px solid var(--line); border-radius: 6px;
+                             background: var(--surface); color: var(--ink); width: 100%; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; min-height: 38px; padding: 0 16px; border-radius: 6px; cursor: pointer;
+           border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { button { color: #0f1520; } }
+  button.secondary { background: transparent; color: var(--ink); border-color: var(--line); }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .row > input { flex: 1 1 260px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
-  .chip { font-size: 13px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel);
-          color: var(--ink); cursor: pointer; font-weight: 500; }
-  .chip:hover { border-color: var(--ink); }
-  .log { font-size: 13px; color: var(--muted); margin: 10px 0 0; padding-left: 18px; }
-  .state { font-size: 15px; margin: 0 0 12px; }
-  .answer { margin-top: 16px; }
-  .answer .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-  .answer .val { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
-  .answer .txt { font-size: 17px; margin: 8px 0; }
-  .note { border-left: 3px solid var(--b); padding: 4px 10px; margin: 8px 0; font-size: 14px; background: var(--soft);
-          border-radius: 0 6px 6px 0; }
-  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 10px 0; }
-  .opts > div { border: 1px solid var(--line); border-top: 3px solid var(--k); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
-  .opts b { font-size: 22px; color: var(--k); display: block; }
-  details { margin-top: 10px; }
-  summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-  ol.lineage { list-style: none; padding: 0; margin: 10px 0 0; position: relative; }
-  ol.lineage li { position: relative; padding: 0 0 12px 22px; font-size: 14px; }
-  ol.lineage li::before { content: ""; position: absolute; left: 5px; top: 7px; width: 8px; height: 8px; border-radius: 50%;
-                          background: var(--ink); }
-  ol.lineage li:not(:last-child)::after { content: ""; position: absolute; left: 8.5px; top: 17px; bottom: 0; width: 1px;
-                                          background: var(--line); }
-  ol.lineage .k { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-  ol.trace { font-size: 14px; padding-left: 20px; margin: 8px 0 0; }
-  ol.trace code { font-size: 12px; }
-  .agent { font-weight: 600; }
-  footer { margin-top: 64px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
-  a { color: var(--a); }
-  .muted { color: var(--muted); }
-  .err { color: var(--warn); font-size: 14px; }
+  .current { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--hold); background: var(--surface); }
+  .current.ok { border-left-color: var(--ok); }
+  .side h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .log { margin: 0; padding-left: 18px; font-size: 13px; }
+  .log li { margin-bottom: 4px; }
+  .err { color: var(--warn); font-size: 13px; margin-top: 8px; min-height: 1em; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 4px 0; }
+  details pre { margin-top: 8px; }
+
+  .ask { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ask input { flex: 1 1 320px; }
+  .ask select { width: auto; }
+  .examples { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+  .examples ul { display: inline; padding: 0; margin: 0; list-style: none; }
+  .examples li { display: inline; }
+  .examples li:not(:last-child)::after { content: " · "; color: var(--faint); }
+  .examples button { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline;
+                     text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
+  .examples button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  #answer { margin-top: 20px; }
+  #answer:empty { display: none; }
+  .kind { font-size: 13px; font-weight: 600; }
+  .kind.answered { color: var(--ok); }
+  .kind.clarify { color: var(--hold); }
+  .kind.limitation { color: var(--warn); }
+  .result { display: flex; gap: 16px; align-items: baseline; margin-top: 4px; }
+  .result .value { font-size: 40px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+  .result p { margin: 0; font-size: 16px; max-width: 640px; }
+  .note { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--line); color: var(--muted); font-size: 14px; }
+  ol.steps { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
+  ol.steps li { margin-bottom: 8px; }
+  ol.steps .k { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: capitalize; }
+  ol.steps pre { margin-top: 4px; }
+  .ids { font-family: var(--mono); font-size: 13px; margin-top: 8px; word-spacing: 6px; }
+
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="eyebrow">Enterprise Data to AI · fictional utility <span class="badge" id="mode"></span></div>
-    <h1>Three dashboards. Three answers.<br>Which one should the AI give?</h1>
-    <p class="lede">“How many active customers do we have?” A fictional electric and gas utility has three
-      reports that all call their number <em>Active Customers</em>, and all three are right about something.
-      This demo turns that logic into a reviewed semantic model and answers only from what was approved.</p>
+    <div class="crumb">Enterprise Data to AI · demo</div>
+    <h1>What does “active customer” mean?</h1>
+    <p class="intro">Three reports at a fictional electric and gas utility each publish a number called
+      <em>Active Customers</em>, and each counts something different. Compare the definitions, approve one, then ask
+      questions that are answered only from the approved meaning, with the rows and SQL behind every number.</p>
+    <div class="meta" id="meta"></div>
   </header>
 
-  <section>
-    <h2><span class="n">1</span>The sources disagree</h2>
-    <p class="sub">Each definition was extracted automatically from a (simulated) source artifact. Hover a card to see the rows it counts.</p>
-    <div class="cards" id="cards"></div>
-    <div style="margin-top:16px">
-      <div style="overflow-x:auto"><table id="rows"></table></div>
-      <div class="legend">All six rows of <code>data/service_points.csv</code>. Every count above can be checked by hand.</div>
+  <section aria-labelledby="h-defs">
+    <h2 id="h-defs">1. Definitions in use</h2>
+    <p class="lead">Each definition was extracted from a simulated source file. Select one to see its logic and the rows it counts.</p>
+    <div class="frame"><table id="defs"></table></div>
+    <div class="logic">
+      <div>
+        <h3 id="logic-title">Source logic</h3>
+        <pre id="logic">Select a definition above.</pre>
+      </div>
+      <div>
+        <h3>Data: all 6 rows of <code>service_points.csv</code></h3>
+        <div class="frame"><table id="rows"></table></div>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2><span class="n">2</span>A person decides what it means</h2>
-    <p class="sub">No definition is approved by default. Until someone reviews it, the assistant asks instead of guessing.</p>
-    <div class="review-grid">
-      <div class="panel">
-        <p class="state" id="review-state"></p>
-        <div id="review-opts"></div>
-        <div class="row" style="margin-top:10px">
-          <input type="text" id="reviewer" placeholder="Reviewer name" maxlength="80">
+  <section aria-labelledby="h-review">
+    <h2 id="h-review">2. Approve a definition</h2>
+    <p class="lead">Nothing is approved by default. While “active customer” is unresolved, the assistant asks which meaning you intend instead of picking one.</p>
+    <div class="review">
+      <div>
+        <div class="current" id="current"></div>
+        <fieldset>
+          <legend>Meaning of “active customer”</legend>
+          <div id="choices"></div>
+        </fieldset>
+        <label class="field" for="reviewer">Reviewer</label>
+        <input type="text" id="reviewer" maxlength="80" autocomplete="name">
+        <label class="field" for="note">Reason <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+        <input type="text" id="note" maxlength="300">
+        <div class="actions">
+          <button id="approve" type="button" disabled>Approve</button>
+          <button class="secondary" id="revoke" type="button" disabled>Revoke approval</button>
         </div>
-        <div class="row" style="margin-top:8px">
-          <input type="text" id="note" placeholder="Why this definition? (optional)" maxlength="300">
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button id="approve">Approve as “Active customer”</button>
-          <button class="ghost" id="revoke">Revoke approval</button>
-        </div>
-        <div class="err" id="review-err"></div>
-        <details style="margin-top:14px">
-          <summary>Looker (LookML) generated from this review</summary>
-          <p class="muted" style="font-size:13px;margin:6px 0 0">The approved meaning becomes the visible measure; proposals ship with <code>hidden: yes</code>. Generated, not validated in a Looker instance.</p>
+        <div class="err" id="review-err" role="alert"></div>
+      </div>
+      <div class="side">
+        <h3>Review log</h3>
+        <ol class="log" id="log"></ol>
+        <p class="hint" id="log-hint"></p>
+        <details>
+          <summary>LookML for this review</summary>
+          <p class="hint">The approved meaning becomes the visible measure; proposals are exported with <code>hidden: yes</code>. Generated, not validated in a Looker instance.</p>
           <pre id="lookml"></pre>
         </details>
       </div>
-      <div class="panel">
-        <b>Review log</b>
-        <ol class="log" id="log"></ol>
-        <p class="muted" style="font-size:13px" id="log-hint"></p>
-      </div>
     </div>
   </section>
 
-  <section>
-    <h2><span class="n">3</span>Ask, and see the evidence</h2>
-    <p class="sub">Questions are interpreted into a structured intent. Numbers come only from SQL compiled from the semantic model, never from a language model.</p>
-    <div class="panel">
-      <div class="row">
-        <input type="text" id="q" placeholder="How many active customers do we have?" maxlength="500">
-        <select id="interp" style="width:auto"></select>
-        <button id="ask">Ask</button>
-      </div>
-      <div class="chips" id="chips"></div>
-      <div class="answer" id="answer"></div>
-    </div>
+  <section aria-labelledby="h-ask">
+    <h2 id="h-ask">3. Ask a question</h2>
+    <p class="lead">The question is turned into a structured intent. The number always comes from SQL compiled from the semantic model, never from a language model.</p>
+    <form class="ask" id="ask-form">
+      <label class="sr" for="q">Question</label>
+      <input type="text" id="q" maxlength="500" placeholder="How many active customers do we have?">
+      <label class="sr" for="interp">Interpreter</label>
+      <select id="interp"></select>
+      <button id="ask" type="submit">Ask</button>
+    </form>
+    <div class="examples">Try: <ul id="examples"></ul></div>
+    <div id="answer" aria-live="polite"></div>
   </section>
 
   <footer>
-    All data, sources and the utility are fictional. Platform artifacts are simulated (not real Tableau, Power BI or
-    warehouse exports). The agents are deterministic routing code; a model is optional and only interprets questions.
-    <span id="foot-mode"></span>
-    · <a href="https://github.com/Yasind24/enterprise-data-to-ai">Source and evaluation results</a>
+    All data, sources and the utility are fictional. Source files imitate Tableau, Power BI and warehouse logic; they
+    are not exports. The supervisor and domain agents are deterministic code. A language model is optional and only
+    interprets the question. <span id="foot-mode"></span>
+    <a href="https://github.com/Yasind24/enterprise-data-to-ai">Source code and evaluation results</a>
   </footer>
 </main>
 
 <script>
 "use strict";
-const KEYS = { active_accounts: "--a", active_service_points: "--b", active_non_test_accounts: "--c" };
 const SHORT = { active_accounts: "A", active_service_points: "B", active_non_test_accounts: "C" };
 const TERM = "active_customer";
 let S = null;           // state payload
 let STATIC = null;      // static snapshot (GitHub Pages) or null in live mode
+let SELECTED = null;    // definition selected in section 1
 
 const $ = (id) => document.getElementById(id);
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === "class") e.className = v;
-    else if (k === "style") e.setAttribute("style", v);
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
   }
   for (const kid of kids.flat()) if (kid != null) e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
   return e;
 }
-const kvar = (metric) => `var(${KEYS[metric] || "--ink"})`;
+const letter = (metric) => el("span", { class: "letter", "aria-hidden": "true" }, SHORT[metric] || "?");
+const unit = (grain) => (grain === "account" ? "accounts" : "service points");
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" },
@@ -221,93 +252,98 @@ function staticState() {
   return s;
 }
 function staticAsk(q) {
-  const set = STATIC.answers[STATIC.approved || "none"];
-  const hit = set[norm(q)];
+  const hit = STATIC.answers[STATIC.approved || "none"][norm(q)];
   if (hit) return hit;
-  return { status: "limitation", question: q, interpreter: "static",
-           text: "This page is a static snapshot, so it can only replay the suggested questions. Run the demo locally " +
-                 "(python -m edai serve) to ask anything.", notes: [], options: [], evidence: [], lineage: [], trace: [] };
+  return { status: "limitation", question: q, interpreter: "static", notes: [], options: [], evidence: [], lineage: [],
+           trace: [], text: "This page is a static copy, so it can only replay the example questions. Run the demo " +
+                            "locally (python -m edai serve) to ask your own." };
 }
 
-// ---------- render ----------------------------------------------------------------------------------------
-function renderCards() {
-  const box = $("cards"); box.replaceChildren();
+// ---------- section 1 -------------------------------------------------------------------------------------
+const counts = (c, r) => r.status === "active" && !(c.filters.some((f) => f[0] === "is_test_account") && r.is_test_account);
+
+function renderDefs() {
+  const t = $("defs"); t.replaceChildren();
+  t.append(el("thead", {}, el("tr", {}, el("th", {}, el("span", { class: "sr" }, "Definition")), el("th", {}, "Source"),
+    el("th", { class: "wide" }, "Counts"), el("th", { class: "wide" }, "Test accounts"), el("th", { class: "num" }, "Result"), el("th", {}, "Status"))));
+  const tb = el("tbody");
   for (const c of S.compare) {
-    const card = el("div", { class: "card", style: `--k:${kvar(c.metric)}` },
-      el("div", { class: "src" }, `${SHORT[c.metric]} · ${c.source_type} (simulated)`),
-      el("div", { class: "obj" }, c.source_object),
-      el("div", {}, el("span", { class: "big" }, c.value), " ",
-         el("span", { class: "unit" }, c.grain === "account" ? "accounts" : "service points"), " ",
-         el("span", { class: `pill ${c.status}` }, c.status)),
-      el("div", { style: "margin-top:6px" }, c.description),
-      el("pre", {}, c.expression));
-    card.addEventListener("mouseenter", () => highlight(c));
-    card.addEventListener("mouseleave", () => highlight(null));
-    box.append(card);
+    const test = c.filters.some((f) => f[0] === "is_test_account");
+    const tr = el("tr", { tabindex: "0", "aria-selected": String(SELECTED === c.metric) },
+      el("td", {}, letter(c.metric)),
+      el("td", { class: "srccell" }, el("div", {}, c.source_object), el("div", { class: "src-type" }, c.source_type + " (simulated)"),
+         el("div", { class: "src-type mobile" }, c.description)),
+      el("td", { class: "wide" }, c.grain === "account" ? "Distinct accounts with an active service point" : "Active service points"),
+      el("td", { class: "wide" }, test ? "Excluded" : "Included"),
+      el("td", { class: "num" }, el("span", { class: "big" }, c.value), el("div", { class: "src-type" }, unit(c.grain))),
+      el("td", {}, el("span", { class: `status ${c.status}` }, c.status === "approved" ? "Approved" : "Proposal")));
+    const pick = () => { SELECTED = SELECTED === c.metric ? null : c.metric; renderDefs(); renderRows();
+                         $("defs").querySelectorAll("tbody tr")[S.compare.indexOf(c)].focus(); };
+    tr.addEventListener("click", pick);
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    tb.append(tr);
   }
+  t.append(tb);
+  const c = S.compare.find((x) => x.metric === SELECTED);
+  $("logic-title").textContent = c ? `Source logic: ${SHORT[c.metric]}, ${c.source}` : "Source logic";
+  $("logic").textContent = c ? S.sources[c.source].trim() : "Select a definition above.";
 }
 
 function renderRows() {
   const t = $("rows"); t.replaceChildren();
-  const cols = Object.keys(S.rows[0]);
-  t.append(el("thead", {}, el("tr", {}, cols.map((c) => el("th", { title: S.fields[c] || "" }, c)),
-                                       el("th", {}, "counted by A B C"))));
+  const c = S.compare.find((x) => x.metric === SELECTED);
+  t.append(el("thead", {}, el("tr", {}, el("th", {}, "Service point"), el("th", {}, "Account"), el("th", {}, "Type"),
+    el("th", {}, "Status"), el("th", {}, "Test"),
+    ...S.compare.map((x) => el("th", { class: "c", title: x.description }, SHORT[x.metric])))));
   const tb = el("tbody");
   for (const r of S.rows) {
-    const marks = el("div", { class: "marks" });
-    for (const c of S.compare) {
-      const key = c.grain === "account" ? r.account_id : r.service_point_id;
-      const rowCounts = c.counted.includes(key) && r.status === "active" &&
-                        !(c.filters.some((f) => f[0] === "is_test_account") && r.is_test_account);
-      marks.append(el("span", { class: "mark" + (rowCounts ? " on" : ""), style: `--k:${kvar(c.metric)}`,
-                                title: `${SHORT[c.metric]}: ${rowCounts ? "counted" : "not counted"}` }));
-    }
-    tb.append(el("tr", { "data-sp": r.service_point_id, "data-acc": r.account_id, "data-status": r.status,
-                         "data-test": r.is_test_account },
-      cols.map((c) => el("td", { class: c.endsWith("_id") ? "mono" : "" }, String(r[c]))), el("td", {}, marks)));
+    tb.append(el("tr", { class: c ? (counts(c, r) ? "in" : "out") : "" },
+      el("td", { class: "mono" }, r.service_point_id), el("td", { class: "mono" }, r.account_id), el("td", {}, r.domain),
+      el("td", {}, r.status), el("td", {}, r.is_test_account ? "yes" : "no"),
+      ...S.compare.map((x) => el("td", { class: "c" }, counts(x, r)
+        ? el("span", { "aria-label": "counted" }, "✓") : el("span", { class: "dash", "aria-label": "not counted" }, "–")))));
   }
   t.append(tb);
 }
 
-function highlight(c) {
-  for (const tr of $("rows").querySelectorAll("tbody tr")) {
-    tr.classList.remove("counted", "dim");
-    tr.style.removeProperty("--k");
-    if (!c) continue;
-    const test = c.filters.some((f) => f[0] === "is_test_account");
-    const on = tr.dataset.status === "active" && !(test && tr.dataset.test === "true");
-    tr.classList.add(on ? "counted" : "dim");
-    tr.style.setProperty("--k", kvar(c.metric));
-  }
-}
-
+// ---------- section 2 -------------------------------------------------------------------------------------
 function renderReview() {
   const approved = S.reviews.approved[TERM];
   const term = S.terms[TERM];
-  $("review-state").replaceChildren(approved
-    ? el("span", {}, "“Active customer” is approved as ", el("b", {}, S.metrics[approved].description.toLowerCase()), ".")
-    : el("span", {}, el("span", { class: "pill clarify" }, "unresolved"), " ", term.question));
-  const box = $("review-opts"); box.replaceChildren();
+  const cur = $("current");
+  cur.className = "current" + (approved ? " ok" : "");
+  cur.replaceChildren(approved
+    ? el("span", {}, el("strong", {}, "Approved: "), `${SHORT[approved]}, ${S.metrics[approved].description.toLowerCase()}.`)
+    : el("span", {}, el("strong", {}, "Unresolved. "), term.question));
+  const box = $("choices"); box.replaceChildren();
   for (const name of term.candidates) {
     const c = S.compare.find((x) => x.metric === name);
-    const input = el("input", { type: "radio", name: "def", value: name });
-    if ((approved || "active_non_test_accounts") === name) input.checked = true;
-    box.append(el("label", { class: "opt", style: `--k:${kvar(name)}` }, input,
-      el("div", {}, el("div", { style: "font-weight:600" }, `${SHORT[name]} · ${c.description}`),
-         el("div", { class: "muted", style: "font-size:13px" }, c.source_object)),
-      el("span", { class: "v" }, c.value)));
+    const input = el("input", { type: "radio", name: "def", value: name, id: `def-${name}` });
+    if (approved === name) input.checked = true;
+    input.addEventListener("change", syncButtons);
+    box.append(el("label", { class: "choice", for: `def-${name}` }, input, letter(name),
+      el("span", {}, c.description, el("small", {}, c.source_object)), el("span", { class: "n" }, c.value)));
   }
-  $("revoke").disabled = !approved;
-  $("lookml").textContent = S.lookml;
   const log = $("log"); log.replaceChildren();
   for (const e of [...S.reviews.log].reverse())
-    log.append(el("li", {}, `${e.action === "approve" ? "Approved" : "Revoked"} ${e.metric} by ${e.reviewer}`,
-                  e.note ? ` (“${e.note}”)` : "", el("span", { class: "muted" }, ` · ${e.at.replace("T", " ").slice(0, 16)}`)));
-  $("log-hint").textContent = S.reviews.log.length ? "" :
-    STATIC ? "No decisions yet. In this snapshot, approvals live in your browser only."
-           : "No decisions yet. Decisions are kept for this session (use --persist to save them).";
+    log.append(el("li", {}, `${e.action === "approve" ? "Approved" : "Revoked"} ${SHORT[e.metric] || e.metric} · ${e.reviewer}`,
+      e.note ? ` · “${e.note}”` : "", el("span", { style: "color:var(--faint)" }, ` · ${e.at.replace("T", " ").slice(0, 16)}`)));
+  $("log-hint").textContent = S.reviews.log.length ? "" : STATIC
+    ? "No decisions yet. On this page, decisions stay in your browser."
+    : "No decisions yet. Decisions last for this session unless the app runs with --persist.";
+  $("lookml").textContent = S.lookml;
+  syncButtons();
 }
 
+function syncButtons() {
+  const approved = S.reviews.approved[TERM];
+  const picked = (document.querySelector("input[name=def]:checked") || {}).value;
+  const named = !!$("reviewer").value.trim();
+  $("approve").disabled = !picked || !named || picked === approved;
+  $("revoke").disabled = !approved || !named;
+}
+
+// ---------- section 3 -------------------------------------------------------------------------------------
 const CHIPS = [
   "How many active customers do we have?",
   "How many active accounts?",
@@ -317,78 +353,69 @@ const CHIPS = [
   "How many customers have overdue balances?",
   "How many inactive accounts are there?",
 ];
-function renderChips() {
-  const box = $("chips"); box.replaceChildren();
-  for (const q of CHIPS) box.append(el("button", { class: "chip", onclick: () => { $("q").value = q; ask(); } }, q));
+function renderExamples() {
+  $("examples").replaceChildren(...CHIPS.map((q) =>
+    el("li", {}, el("button", { type: "button", onclick: () => { $("q").value = q; ask(); } }, q))));
 }
 
+const KIND = { answered: "Answered", clarify: "Needs a decision", limitation: "Can't answer from this data" };
 function renderAnswer(a) {
   const box = $("answer"); box.replaceChildren();
-  const color = a.metric ? kvar(a.metric) : "var(--ink)";
-  const head = el("div", { class: "head" });
-  if (a.value != null) head.append(el("span", { class: "val", style: `color:${color}` }, a.value));
-  head.append(el("span", { class: `pill ${a.status}` }, a.status));
-  if (a.metric_status) head.append(el("span", { class: `pill ${a.metric_status}` }, `definition ${a.metric_status}`));
-  if (a.interpreter) head.append(el("span", { class: "muted", style: "font-size:13px" }, `interpreter: ${a.interpreter}`));
-  box.append(head, el("div", { class: "txt" }, a.value != null ? a.text.replace(/^\d+: (\w)/, (_, c) => c.toUpperCase()) : a.text));
+  let kind = KIND[a.status] || a.status;
+  if (a.status === "answered") kind += a.metric_status === "approved" ? " · approved definition" : " · from an unreviewed proposal";
+  box.append(el("div", { class: `kind ${a.status}` }, kind));
+  const text = a.value != null ? a.text.replace(/^\d+: (\w)/, (_, c) => c.toUpperCase()) : a.text;
+  box.append(el("div", { class: "result" }, a.value != null ? el("span", { class: "value" }, a.value) : null, el("p", {}, text)));
   if (a.options && a.options.length) {
-    box.append(el("div", { class: "opts" }, a.options.map((o) =>
-      el("div", { style: `--k:${kvar(o.metric)}` }, el("b", {}, o.value), o.description,
-         el("div", { class: "muted", style: "font-size:12px" }, o.source)))));
-    box.append(el("div", { class: "muted", style: "font-size:14px" },
-      "Approve one meaning in step 2, or say which one you mean (for example “accounts excluding test accounts”)."));
+    box.append(el("div", { class: "frame", style: "margin-top:12px" }, el("table", {},
+      el("thead", {}, el("tr", {}, el("th", {}, el("span", { class: "sr" }, "Definition")), el("th", {}, "If you mean"),
+                                  el("th", { class: "num" }, "Answer"))),
+      el("tbody", {}, a.options.map((o) => el("tr", {}, el("td", {}, letter(o.metric)),
+        el("td", {}, o.description, el("div", { class: "src-type" }, o.source)),
+        el("td", { class: "num" }, el("span", { class: "big" }, o.value))))))));
+    box.append(el("p", { class: "hint" }, "Approve one meaning in step 2, or say which you mean, for example “accounts excluding test accounts”."));
   }
-  for (const n of a.notes || []) if (!n.startsWith("unavailable:")) box.append(el("div", { class: "note" }, n));
+  for (const n of a.notes || []) if (!n.startsWith("unavailable:")) box.append(el("p", { class: "note" }, n));
   if (a.evidence && a.evidence.length) {
     const k = Object.keys(a.evidence[0])[0];
-    box.append(el("details", { open: "" }, el("summary", {}, `Evidence: the ${a.evidence.length} ${k === "account_id" ? "accounts" : "service points"} counted`),
-      el("div", { class: "chips" }, a.evidence.map((e) =>
-        el("span", { class: "chip", style: "cursor:default" }, e[k],
-           k === "account_id" ? el("span", { class: "muted" }, ` (${e.service_points})`) : null)))));
+    box.append(el("details", { open: "" },
+      el("summary", {}, `Rows behind the number (${a.evidence.length} ${k === "account_id" ? "accounts" : "service points"})`),
+      el("div", { class: "ids" }, a.evidence.map((e) => k === "account_id" ? `${e[k]} (${e.service_points})` : e[k]).join("  "))));
   }
   if (a.lineage && a.lineage.length) {
-    box.append(el("details", {}, el("summary", {}, "Lineage: from source to query"),
-      el("ol", { class: "lineage" }, a.lineage.map((s) => el("li", {}, el("div", { class: "k" }, s.step),
-        el("div", {}, s.label, s.ref ? el("span", { class: "muted" }, ` · ${s.ref}`) : null),
-        s.step === "source" || s.step === "query" ? el("pre", {}, s.detail) : el("div", { class: "muted" }, s.detail))))));
+    box.append(el("details", {}, el("summary", {}, "Lineage, from source file to SQL"),
+      el("ol", { class: "steps" }, a.lineage.map((s) => el("li", {}, el("div", { class: "k" }, s.step),
+        el("div", {}, s.label, s.ref ? el("span", { class: "src-type" }, ` · ${s.ref}`) : null),
+        s.step === "source" || s.step === "query" ? el("pre", {}, s.detail) : el("div", { class: "src-type" }, s.detail))))));
   }
   if (a.trace && a.trace.length) {
-    box.append(el("details", {}, el("summary", {}, "Agent trace: supervisor and domain agents"),
-      el("ol", { class: "trace" }, a.trace.map((t) => el("li", {}, el("span", { class: "agent" }, t.agent), ": ", t.action,
+    box.append(el("details", {}, el("summary", {}, "Routing: supervisor and domain agents"),
+      el("ol", { class: "steps" }, a.trace.map((t) => el("li", {}, el("strong", {}, t.agent), ": ", t.action,
         t.detail !== undefined ? el("code", {}, " → " + (typeof t.detail === "object" ? JSON.stringify(t.detail) : t.detail)) : null)))));
   }
-}
-
-function renderAll() {
-  $("mode").textContent = STATIC ? "static snapshot" : "live";
-  $("foot-mode").textContent = `Query engine: ${S.engine}.` + (STATIC ? " This page is a static snapshot of the local app; answers are precomputed by the same code." : "");
-  renderCards(); renderRows(); renderReview();
-  const sel = $("interp"); const cur = sel.value; sel.replaceChildren();
-  for (const i of (STATIC ? ["rules"] : S.interpreters)) sel.append(el("option", { value: i }, i));
-  if (cur) sel.value = cur;
 }
 
 async function ask() {
   const q = $("q").value.trim() || $("q").placeholder;
   $("q").value = q;
-  $("answer").replaceChildren(el("div", { class: "muted" }, "Thinking…"));
+  const btn = $("ask");
+  btn.disabled = true; btn.textContent = "Asking…";
   try {
     renderAnswer(STATIC ? staticAsk(q) : await api("/api/ask", { question: q, interpreter: $("interp").value }));
-  } catch (e) { $("answer").replaceChildren(el("div", { class: "err" }, e.message)); }
+  } catch (e) {
+    $("answer").replaceChildren(el("p", { class: "err" }, `Something went wrong: ${e.message}`));
+  } finally { btn.disabled = false; btn.textContent = "Ask"; }
 }
 
 async function review(action) {
   $("review-err").textContent = "";
   const reviewer = $("reviewer").value.trim(), note = $("note").value.trim();
   const metric = (document.querySelector("input[name=def]:checked") || {}).value;
-  if (!reviewer) { $("review-err").textContent = "A review needs a named reviewer."; return; }
   try {
     if (STATIC) {
-      if (action === "revoke" && !STATIC.approved) throw new Error("nothing is approved");
       const prev = STATIC.approved;
       STATIC.approved = action === "approve" ? metric : null;
-      STATIC.log.push({ at: new Date().toISOString(), action, term: TERM, metric: action === "approve" ? metric : prev,
-                        reviewer, note });
+      STATIC.log.push({ at: new Date().toISOString(), action, term: TERM, metric: action === "approve" ? metric : prev, reviewer, note });
       S = staticState();
     } else {
       S = await api("/api/review", { action, term: TERM, metric, reviewer, note });
@@ -398,16 +425,26 @@ async function review(action) {
   } catch (e) { $("review-err").textContent = e.message; }
 }
 
-$("ask").addEventListener("click", ask);
-$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+function renderAll() {
+  $("meta").replaceChildren(el("span", {}, "Fictional utility, 6 rows of synthetic data"), el("span", {}, `Query engine: ${S.engine}`),
+    el("span", {}, STATIC ? "Static copy of the local app" : "Running locally"));
+  $("foot-mode").textContent = STATIC ? "This page replays answers precomputed by the same code." : "";
+  renderDefs(); renderRows(); renderReview();
+  const sel = $("interp"); const cur = sel.value; sel.replaceChildren();
+  for (const i of (STATIC ? ["rules"] : S.interpreters)) sel.append(el("option", { value: i }, `Interpreter: ${i}`));
+  if (cur) sel.value = cur;
+}
+
+$("ask-form").addEventListener("submit", (e) => { e.preventDefault(); ask(); });
 $("approve").addEventListener("click", () => review("approve"));
 $("revoke").addEventListener("click", () => review("revoke"));
+$("reviewer").addEventListener("input", syncButtons);
 
 (async function init() {
   const snap = document.getElementById("snapshot");
   if (snap) { STATIC = JSON.parse(snap.textContent); STATIC.approved = null; STATIC.log = []; S = staticState(); }
   else S = await api("/api/state");
-  renderAll(); renderChips();
+  renderAll(); renderExamples();
 })();
 </script>
 </body>
