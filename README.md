@@ -108,7 +108,8 @@ passes **8/10** held-out and **26/27** specified cases. Its misses are refusals,
 | Synthetic data, extraction, semantic model, review workflow, SQL, lineage, domain routing | Implemented, runs locally |
 | Web app (`edai serve`) and static snapshot (`docs/`) | Implemented |
 | Rules interpreter and evaluation | Implemented and run |
-| Claude Code and Ollama interpreters, MCP server | Implemented, not yet evaluated |
+| Claude Code interpreter | Implemented and evaluated (Sonnet, see results) |
+| Ollama interpreter, MCP server | Implemented, not yet evaluated |
 | Tableau, Power BI and warehouse artifacts | Simulated: hand-written files in the formats' style, not exports |
 | Supervisor and domain agents | Deterministic routing code, not LLM agents |
 | BigQuery | SQL and `bq` commands generated (`python -m edai.bigquery`); **not executed** |

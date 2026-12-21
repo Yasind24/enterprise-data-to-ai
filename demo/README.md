@@ -36,7 +36,7 @@ All three counts can be calculated from the data. They answer different question
 - [x] A locally runnable experience that loads the synthetic data, compares the three definitions, and shows reproducible counts (`python -m edai compare`).
 - [x] Extraction of definitions from source artifacts, human review, lineage.
 - [x] Question answering with clarification, limitations and domain routing; web app; evaluation.
-- [ ] Evaluate a model-backed interpreter (Claude Code or a local model) on the held-out questions.
+- [x] Evaluate a model-backed interpreter on the held-out questions (Claude Sonnet via Claude Code: 8/10, rules: 4/10).
 - [ ] Run the BigQuery version (needs a Google Cloud project).
 
 [Seed data](../data/README.md) · [Evaluation plan](../evaluation/README.md)
