@@ -1,0 +1,15 @@
+{
+  "approved": {
+    "active_customer": "active_non_test_accounts"
+  },
+  "log": [
+    {
+      "at": "2026-12-21T18:00:00+00:00",
+      "action": "approve",
+      "term": "active_customer",
+      "metric": "active_non_test_accounts",
+      "reviewer": "Example reviewer",
+      "note": "Example decision used to generate lookml/. Real decisions go in reviews.json."
+    }
+  ]
+}

@@ -66,7 +66,8 @@ flowchart LR
     R --> SUP
     SUP --> E[Electric agent]
     SUP --> G[Gas agent]
-    SUP -->|cross-domain total| SQL[SQL compiled from<br/>the semantic model]
+    SUP -->|cross-domain total| SQL[SQL compiled from<br/>the semantic model<br/>SQLite · DuckDB]
+    R -->|export| L[LookML<br/>approved = visible]
     E --> SQL
     G --> SQL
     SQL --> A[Answer + evidence + lineage]
@@ -79,7 +80,9 @@ pip install -e ".[dev]"          # needs Python 3.10+, depends only on PyYAML
 python -m edai compare           # milestone 1: 4 / 3 / 2, with the rows each one counts
 python -m edai ask "How many active customers do we have?"
 python -m edai serve             # web app on http://127.0.0.1:8765
-python -m pytest                 # 27 tests
+python -m edai compare --engine duckdb   # same definitions on a second engine
+python -m edai lookml --reviews semantic/reviews.example.json   # Looker export
+python -m pytest                 # 42 tests
 python scripts/evaluate.py       # evaluation, rules interpreter (free, offline)
 ```
 
@@ -101,11 +104,21 @@ customer count. That gap is the case for a model-backed interpreter. Claude Code
 passes **8/10** held-out and **26/27** specified cases. Its misses are refusals, not wrong numbers: it declines
 “and for natural gas?” without context, and treats “meters” and “premises” as undefined rather than as service points.
 
+### From reviewed definition to Looker
+
+Once someone approves a meaning, `python -m edai lookml` writes a LookML view in which that metric is the visible
+**Active customers** measure and every unapproved proposal is hidden, so the governance decision travels with the
+model. [`lookml/`](lookml/) shows the output for an example approval of definition C. The same export is shown live
+in step 2 of the app. The tests parse it with an independent LookML parser, rebuild each measure's SQL the way
+Looker would, and check the counts on DuckDB, so the export can't drift from the semantic layer.
+
 ### What is real, simulated or planned
 
 | Part | Status |
 | --- | --- |
 | Synthetic data, extraction, semantic model, review workflow, SQL, lineage, domain routing | Implemented, runs locally |
+| Query engines: SQLite (default) and DuckDB | Implemented; tests check both give identical counts and evidence for every metric, domain and evaluation question |
+| LookML export (`lookml/`) | Generated from the review state: the approved metric is the visible “Active customers” measure, proposals are `hidden: yes`. Parsed with an independent LookML parser and checked against DuckDB in tests; **not validated in a Looker instance** |
 | Web app (`edai serve`) and static snapshot (`docs/`) | Implemented |
 | Rules interpreter and evaluation | Implemented and run |
 | Claude Code interpreter | Implemented and evaluated (Sonnet, see results) |

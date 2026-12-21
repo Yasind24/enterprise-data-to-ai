@@ -20,11 +20,11 @@ from dataclasses import asdict, dataclass, field
 from .compiler import compile_metric, lineage
 from .interpret import InterpreterError, interpret
 from .semantic import ReviewState, SemanticModel
-from .warehouse import Warehouse
+from .warehouse import Warehouse, open_warehouse
 
 # What actually ran, so no answer can be mistaken for a live platform connector.
-EXECUTION = {"engine": "SQLite (in memory)", "data": "data/service_points.csv (synthetic)",
-             "source_artifacts": "simulated", "bigquery": "SQL generated only; not executed"}
+EXECUTION = {"data": "data/service_points.csv (synthetic)", "source_artifacts": "simulated",
+             "bigquery": "SQL generated only; not executed"}
 
 GRAIN_WORD = {"account": "accounts", "service_point": "service points"}
 
@@ -47,21 +47,22 @@ class Answer:
     trace: list = field(default_factory=list)
     options: list = field(default_factory=list)
     notes: list = field(default_factory=list)
-    execution: dict = field(default_factory=lambda: dict(EXECUTION))
+    execution: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return asdict(self)
 
 
 class Assistant:
-    def __init__(self, reviews: ReviewState | None = None, warehouse: Warehouse | None = None):
+    def __init__(self, reviews: ReviewState | None = None, warehouse: Warehouse | None = None, engine: str = "sqlite"):
         self.model = SemanticModel(reviews=reviews)
-        self.wh = warehouse or Warehouse()
+        self.wh = warehouse or open_warehouse(engine)
+        self.execution = {"engine": self.wh.label, **EXECUTION}
 
     # -- deterministic building blocks -----------------------------------------------------------------------
     def count(self, metric_name: str, domain: str | None = None) -> tuple[int, list, str]:
         m = self.model.metric(metric_name)
-        c = compile_metric(m, {"domain": domain} if domain else None)
+        c = compile_metric(m, {"domain": domain} if domain else None, self.wh.dialect)
         return self.wh.scalar(c.sql), self.wh.rows(c.evidence_sql), c.sql
 
     def compare(self) -> list[dict]:
@@ -115,6 +116,11 @@ class Assistant:
 
     # -- the pipeline ----------------------------------------------------------------------------------------
     def ask(self, question: str, interpreter: str = "rules", **kw) -> Answer:
+        ans = self._ask(question, interpreter, **kw)
+        ans.execution = dict(self.execution)
+        return ans
+
+    def _ask(self, question: str, interpreter: str = "rules", **kw) -> Answer:
         catalog = self.model.catalog()
         trace = [{"agent": "supervisor", "action": f"interpret question ({interpreter})"}]
         try:
@@ -181,4 +187,5 @@ class Assistant:
         return Answer(question, "answered", text, interpreter, intent, value=value, metric=name,
                       metric_status=status, definition=metric["description"], domain=domain, sql=sql,
                       evidence=evidence, trace=trace, notes=notes,
-                      lineage=lineage(metric, {"domain": domain} if domain else None, self.model.dataset))
+                      lineage=lineage(metric, {"domain": domain} if domain else None, self.model.dataset,
+                                      self.wh.dialect))

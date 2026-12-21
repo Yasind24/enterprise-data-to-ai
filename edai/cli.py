@@ -29,12 +29,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="edai", description="What does 'active customer' mean? A semantic-layer demo.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("extract", help="parse sources/ into semantic/metrics.yaml (proposals)")
-    sub.add_parser("compare", help="milestone 1: the three definitions side by side, with counts")
+    cmp_ = sub.add_parser("compare", help="milestone 1: the three definitions side by side, with counts")
+    cmp_.add_argument("--engine", default="sqlite", choices=["sqlite", "duckdb"])
     p = sub.add_parser("ask", help="ask a question")
     p.add_argument("question")
     p.add_argument("--interpreter", default="rules", choices=["rules", "claude-code", "ollama"])
     p.add_argument("--model", help="model for claude-code (e.g. sonnet) or ollama (e.g. qwen2.5:7b)")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--engine", default="sqlite", choices=["sqlite", "duckdb"])
     r = sub.add_parser("review", help="approve or revoke a definition (saved to semantic/reviews.json)")
     r.add_argument("action", choices=["status", "approve", "revoke"])
     r.add_argument("--term", default="active_customer")
@@ -47,10 +49,14 @@ def main(argv=None):
     s = sub.add_parser("sql", help="print the SQL a metric compiles to")
     s.add_argument("metric")
     s.add_argument("--domain", choices=["electric", "gas"])
-    s.add_argument("--dialect", default="sqlite", choices=["sqlite", "bigquery"])
+    s.add_argument("--dialect", default="sqlite", choices=["sqlite", "duckdb", "bigquery"])
+    lk = sub.add_parser("lookml", help="export the semantic model as LookML (approved = visible, proposals hidden)")
+    lk.add_argument("--reviews", default=str(REVIEWS), help="review state to export (default semantic/reviews.json)")
+    lk.add_argument("--out", default="lookml")
     v = sub.add_parser("serve", help="run the local web app")
     v.add_argument("--port", type=int, default=8765)
     v.add_argument("--host", default="127.0.0.1")
+    v.add_argument("--engine", default="sqlite", choices=["sqlite", "duckdb"])
     v.add_argument("--persist", action="store_true", help="save review decisions to semantic/reviews.json")
     v.add_argument("--interpreter", action="append", default=None,
                    help="enable an interpreter in the UI (rules always on): claude-code, ollama")
@@ -61,14 +67,14 @@ def main(argv=None):
         m = extract()
         print(f"wrote {write(m)}: {', '.join(m)} (all proposed)")
     elif a.cmd == "compare":
-        rows = Assistant(ReviewState.load()).compare()
+        rows = Assistant(ReviewState.load(), engine=a.engine).compare()
         w = max(len(r["source_object"]) for r in rows)
         for r in rows:
             print(f"{r['source_object']:<{w}}  {r['value']:>2}  {r['description']}  [{r['status']}]")
             print(f"{'':<{w}}      counted: {', '.join(r['counted'])}")
     elif a.cmd == "ask":
         kw = {"model": a.model} if a.model else {}
-        _print_answer(Assistant(ReviewState.load()).ask(a.question, a.interpreter, **kw), a.json)
+        _print_answer(Assistant(ReviewState.load(), engine=a.engine).ask(a.question, a.interpreter, **kw), a.json)
     elif a.cmd == "review":
         asst = Assistant(ReviewState.load())
         m = asst.model
@@ -93,10 +99,17 @@ def main(argv=None):
         else:
             for st in lineage(metric, where, asst.model.dataset):
                 print(f"{st['step']:>16}  {st['label']}\n{'':>16}  {st['detail']}")
+    elif a.cmd == "lookml":
+        from pathlib import Path
+
+        from .lookml import export
+        from .semantic import SemanticModel
+        for p in export(SemanticModel(ReviewState.load(Path(a.reviews))), Path(a.out)):
+            print(f"wrote {p}")
     elif a.cmd == "serve":
         from .server import serve
         interps = ["rules"] + [i for i in (a.interpreter or []) if i != "rules"]
-        serve(a.host, a.port, a.persist, tuple(interps))
+        serve(a.host, a.port, a.persist, tuple(interps), a.engine)
 
 
 if __name__ == "__main__":

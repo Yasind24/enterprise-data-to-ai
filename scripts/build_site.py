@@ -18,6 +18,7 @@ from edai import ROOT  # noqa: E402
 from edai.answer import Assistant  # noqa: E402
 from edai.semantic import ReviewState  # noqa: E402
 from edai.server import state_payload  # noqa: E402
+from edai.lookml import view as lookml_view  # noqa: E402
 
 WEB = ROOT / "web" / "index.html"
 OUT = ROOT / "docs" / "index.html"
@@ -33,13 +34,14 @@ def main():
     qs = list(dict.fromkeys(chips + [c["q"] for f in ("questions", "heldout")
                                      for c in yaml.safe_load((ROOT / "evaluation" / f"{f}.yaml").read_text())["cases"]]))
     base = Assistant(ReviewState())
-    answers = {}
+    answers, lookml = {}, {}
     for state in ["none", *base.model.glossary["active_customer"]["candidates"]]:
         a = Assistant(ReviewState())
         if state != "none":
-            a.model.approve("active_customer", state, "snapshot", "")
+            a.model.approve("active_customer", state, "a reviewer", "")
         answers[state] = {norm(q): a.ask(q).to_dict() for q in qs}
-    snap = {"base": state_payload(base, "static"), "answers": answers}
+        lookml[state] = lookml_view(a.model)
+    snap = {"base": state_payload(base, "static"), "answers": answers, "lookml": lookml}
     blob = json.dumps(snap, default=str).replace("</", "<\\/")
     OUT.parent.mkdir(exist_ok=True)
     marker = '<script>\n"use strict";'

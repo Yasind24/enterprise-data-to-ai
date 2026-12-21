@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import ROOT
 from .answer import Assistant
+from .lookml import view as lookml_view
 from .semantic import REVIEWS, ReviewError, ReviewState
 
 WEB = ROOT / "web" / "index.html"
@@ -25,7 +26,8 @@ def state_payload(a: Assistant, mode: str) -> dict:
             "sources": {d["source"]: (ROOT / d["source"]).read_text() for d in m.metrics()},
             "terms": {k: m.term(k) for k in m.glossary},
             "metrics": {d["name"]: d for d in m.metrics()},
-            "reviews": {"approved": m.reviews.approved, "log": m.reviews.log}}
+            "reviews": {"approved": m.reviews.approved, "log": m.reviews.log},
+            "engine": a.wh.label, "lookml": lookml_view(m)}
 
 
 def make_handler(assistant: Assistant, persist: bool, interpreters: list[str]):
@@ -101,10 +103,10 @@ def make_handler(assistant: Assistant, persist: bool, interpreters: list[str]):
 
 
 def serve(host: str = "127.0.0.1", port: int = 8765, persist: bool = False,
-          interpreters: tuple[str, ...] = ("rules",)) -> None:
+          interpreters: tuple[str, ...] = ("rules",), engine: str = "sqlite") -> None:
     reviews = ReviewState.load(REVIEWS) if persist else ReviewState()
-    httpd = ThreadingHTTPServer((host, port), make_handler(Assistant(reviews), persist, list(interpreters)))
-    print(f"Enterprise Data to AI demo on http://{host}:{port}  (interpreters: {', '.join(interpreters)}; "
+    httpd = ThreadingHTTPServer((host, port), make_handler(Assistant(reviews, engine=engine), persist, list(interpreters)))
+    print(f"Enterprise Data to AI demo on http://{host}:{port}  (engine: {engine}; interpreters: {', '.join(interpreters)}; "
           f"reviews {'saved to semantic/reviews.json' if persist else 'kept in memory'})")
     try:
         httpd.serve_forever()
