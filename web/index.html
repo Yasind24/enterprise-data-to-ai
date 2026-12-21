@@ -143,6 +143,11 @@
           <button class="ghost" id="revoke">Revoke approval</button>
         </div>
         <div class="err" id="review-err"></div>
+        <details style="margin-top:14px">
+          <summary>Looker (LookML) generated from this review</summary>
+          <p class="muted" style="font-size:13px;margin:6px 0 0">The approved meaning becomes the visible measure; proposals ship with <code>hidden: yes</code>. Generated, not validated in a Looker instance.</p>
+          <pre id="lookml"></pre>
+        </details>
       </div>
       <div class="panel">
         <b>Review log</b>
@@ -210,6 +215,7 @@ function staticState() {
   const approved = STATIC.approved;
   const s = structuredClone(STATIC.base);
   s.reviews = { approved: approved ? { [TERM]: approved } : {}, log: STATIC.log };
+  s.lookml = STATIC.lookml[approved || "none"];
   for (const m of Object.values(s.metrics)) m.status = approved === m.name ? "approved" : "proposed";
   for (const c of s.compare) c.status = approved === c.metric ? "approved" : "proposed";
   return s;
@@ -292,6 +298,7 @@ function renderReview() {
       el("span", { class: "v" }, c.value)));
   }
   $("revoke").disabled = !approved;
+  $("lookml").textContent = S.lookml;
   const log = $("log"); log.replaceChildren();
   for (const e of [...S.reviews.log].reverse())
     log.append(el("li", {}, `${e.action === "approve" ? "Approved" : "Revoked"} ${e.metric} by ${e.reviewer}`,
@@ -354,7 +361,7 @@ function renderAnswer(a) {
 
 function renderAll() {
   $("mode").textContent = STATIC ? "static snapshot" : "live";
-  $("foot-mode").textContent = STATIC ? " This page is a static snapshot of the local app; answers are precomputed by the same code." : "";
+  $("foot-mode").textContent = `Query engine: ${S.engine}.` + (STATIC ? " This page is a static snapshot of the local app; answers are precomputed by the same code." : "");
   renderCards(); renderRows(); renderReview();
   const sel = $("interp"); const cur = sel.value; sel.replaceChildren();
   for (const i of (STATIC ? ["rules"] : S.interpreters)) sel.append(el("option", { value: i }, i));

@@ -1,13 +1,13 @@
 """Compile a semantic metric (plus optional dimension filters) into SQL, and describe its lineage.
 
 The SQL is the only path to a number: no interpreter, rule-based or model-based, ever computes a count.
-Two dialects: SQLite (runs locally on the CSV) and BigQuery (see edai/bigquery.py; not yet run).
+Dialects: SQLite and DuckDB (both run locally on the CSV) and BigQuery (see edai/bigquery.py; not run).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-DIALECTS = ("sqlite", "bigquery")
+DIALECTS = ("sqlite", "duckdb", "bigquery")
 
 
 def _value(v, dialect: str) -> str:
@@ -41,17 +41,21 @@ def compile_metric(metric: dict, where: dict | None = None, dialect: str = "sqli
     conds = " AND ".join(_cond(f, dialect) for f in filters) or "TRUE"
     field = metric["field"]
     sql = f"SELECT COUNT(DISTINCT {field}) AS value\nFROM {table}\nWHERE {conds}"
-    evidence = (f"SELECT {field}, GROUP_CONCAT(service_point_id) AS service_points\nFROM {table}\nWHERE {conds}\n"
-                f"GROUP BY {field}\nORDER BY {field}") if dialect == "sqlite" else (
-               f"SELECT {field}, STRING_AGG(service_point_id) AS service_points\nFROM {table}\nWHERE {conds}\n"
-               f"GROUP BY {field}\nORDER BY {field}")
+    agg = {"sqlite": "GROUP_CONCAT(service_point_id)",
+           "duckdb": "STRING_AGG(service_point_id, ',' ORDER BY service_point_id)",
+           "bigquery": "STRING_AGG(service_point_id, ',' ORDER BY service_point_id)"}[dialect]
+    evidence = (f"SELECT {field}, {agg} AS service_points\nFROM {table}\nWHERE {conds}\n"
+                f"GROUP BY {field}\nORDER BY {field}")
     fields = sorted({field, *(f[0] for f in filters)})
     return Compiled(sql=sql, evidence_sql=evidence, filters=filters, fields=fields)
 
 
-def lineage(metric: dict, where: dict | None = None, model: dict | None = None) -> list[dict]:
+ENGINE_LABEL = {"sqlite": "SQLite", "duckdb": "DuckDB"}
+
+
+def lineage(metric: dict, where: dict | None = None, model: dict | None = None, dialect: str = "sqlite") -> list[dict]:
     """Steps from the source artifact to the executed query, in order. `model` is the dataset block."""
-    c = compile_metric(metric, where)
+    c = compile_metric(metric, where, dialect)
     fields = (model or {}).get("fields", {})
     steps = [
         {"step": "source", "label": f"{metric['source_type']}: {metric['source_object']}",
@@ -69,5 +73,5 @@ def lineage(metric: dict, where: dict | None = None, model: dict | None = None) 
     steps.append({"step": "fields", "label": "Source fields",
                   "detail": "; ".join(f"{f}: {fields.get(f, {}).get('description', '')}".rstrip(": ")
                                       for f in c.fields), "ref": "data/service_points.csv"})
-    steps.append({"step": "query", "label": "Executed SQL (SQLite over the CSV)", "detail": c.sql})
+    steps.append({"step": "query", "label": f"Executed SQL ({ENGINE_LABEL[dialect]} over the CSV)", "detail": c.sql})
     return steps

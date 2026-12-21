@@ -37,6 +37,7 @@ All three counts can be calculated from the data. They answer different question
 - [x] Extraction of definitions from source artifacts, human review, lineage.
 - [x] Question answering with clarification, limitations and domain routing; web app; evaluation.
 - [x] Evaluate a model-backed interpreter on the held-out questions (Claude Sonnet via Claude Code: 8/10, rules: 4/10).
+- [x] Second query engine (DuckDB) and LookML export of the reviewed model, as a free stand-in for BigQuery and Looker.
 - [ ] Run the BigQuery version (needs a Google Cloud project).
 
 [Seed data](../data/README.md) · [Evaluation plan](../evaluation/README.md)
