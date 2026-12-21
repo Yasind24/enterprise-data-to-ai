@@ -1,0 +1,7 @@
+// SIMULATED artifact: a Power BI-style measure written for this demo.
+// Report: Dashboard B - Network operations
+Active Customers =
+CALCULATE (
+    DISTINCTCOUNT ( service_points[service_point_id] ),
+    service_points[status] = "active"
+)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SIMULATED artifact: a minimal Tableau-style workbook fragment written for this demo. -->
+<workbook name="Dashboard A - Customer overview">
+  <datasource name="service_points" caption="Service points (warehouse)">
+    <column name="[Active Customers]" caption="Active Customers" datatype="integer" role="measure">
+      <calculation class="tableau" formula="COUNTD(IF [status] = 'active' THEN [account_id] END)" />
+    </column>
+  </datasource>
+  <worksheet name="KPI - Active Customers">
+    <rows>[Active Customers]</rows>
+  </worksheet>
+</workbook>

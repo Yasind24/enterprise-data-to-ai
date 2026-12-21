@@ -1,0 +1,23 @@
+# Held-out paraphrases. Written after the rules grammar was finished and run once, without tuning the grammar
+# to them. They measure how brittle a keyword interpreter is, which is where a model-backed interpreter should help.
+cases:
+  - {id: h-1, check: deterministic_counts, state: unresolved, q: "What's the total number of live supply points?",
+     expect: {status: answered, metric: active_service_points, value: 4}}
+  - {id: h-2, check: ambiguous_question, state: unresolved, q: "How big is our customer base right now?",
+     expect: {status: clarify}}
+  - {id: h-3, check: ambiguous_question, state: unresolved, q: "how many ppl are we serving",
+     expect: {status: clarify}}
+  - {id: h-4, check: domain_scope, state: approved_C, q: "Customers on the power side only, please",
+     expect: {status: answered, value: 2, domain: electric}}
+  - {id: h-5, check: domain_scope, state: approved_C, q: "And for natural gas?",
+     expect: {status: answered, value: 1, domain: gas}}
+  - {id: h-6, check: missing_data, state: approved_C, q: "Who owes us money?",
+     expect: {status: limitation, topic: billing}}
+  - {id: h-7, check: missing_data, state: approved_C, q: "Which customers are behind on payments?",
+     expect: {status: limitation, topic: billing}}
+  - {id: h-8, check: definition_approval, state: unresolved, q: "Give me the number of billing accounts that are active, test ones included",
+     expect: {status: answered, metric: active_accounts, value: 3}}
+  - {id: h-9, check: deterministic_counts, state: unresolved, q: "Active premises count?",
+     expect: {status: answered, metric: active_service_points, value: 4}}
+  - {id: h-10, check: domain_scope, state: approved_C, q: "How many dual-fuel customers do we have?",
+     expect: {status: limitation}}

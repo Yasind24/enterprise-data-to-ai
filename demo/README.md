@@ -1,6 +1,6 @@
 # Public demonstration: what does “active customer” mean?
 
-**Status:** Designed, not implemented. No live application or platform integration is available yet.
+**Status:** Implemented. Run it with `python -m edai serve` (see the [main README](../README.md#run-it)). Platform connectors are not live: source artifacts are simulated and BigQuery SQL is generated but not executed.
 
 ## The scenario
 
@@ -31,8 +31,12 @@ All three counts can be calculated from the data. They answer different question
 - Label platform connectors as planned until they run against actual services.
 - Distinguish simulated source artifacts from real Tableau, Power BI, or BigQuery exports.
 
-## First implementation milestone
+## Milestones
 
-A locally runnable experience that loads the synthetic data, compares the three definitions, and shows reproducible counts. Add reviewed semantic definitions and conversational querying after that foundation works.
+- [x] A locally runnable experience that loads the synthetic data, compares the three definitions, and shows reproducible counts (`python -m edai compare`).
+- [x] Extraction of definitions from source artifacts, human review, lineage.
+- [x] Question answering with clarification, limitations and domain routing; web app; evaluation.
+- [ ] Evaluate a model-backed interpreter (Claude Code or a local model) on the held-out questions.
+- [ ] Run the BigQuery version (needs a Google Cloud project).
 
 [Seed data](../data/README.md) · [Evaluation plan](../evaluation/README.md)

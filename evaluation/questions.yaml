@@ -1,0 +1,69 @@
+# Evaluation question set. Each case runs under one review state:
+#   unresolved   = no definition of "active customer" approved (the default)
+#   approved_C   = "active customer" approved as active_non_test_accounts (warehouse view C)
+#   approved_B   = "active customer" approved as active_service_points (dashboard B)
+# expect: status (answered | clarify | limitation), and where relevant metric, value, metric_status,
+#         domain, topic (unavailable data), options (metrics offered in a clarification).
+# check: which acceptance check in evaluation/README.md the case covers.
+cases:
+  # --- deterministic counts ---
+  - {id: count-sp, check: deterministic_counts, state: unresolved, q: "How many active service points do we have?",
+     expect: {status: answered, metric: active_service_points, value: 4}}
+  - {id: count-acc, check: deterministic_counts, state: unresolved, q: "How many active accounts are there?",
+     expect: {status: answered, metric: active_accounts, value: 3}}
+  - {id: count-acc-nontest, check: deterministic_counts, state: unresolved, q: "Count active accounts excluding test accounts",
+     expect: {status: answered, metric: active_non_test_accounts, value: 2}}
+  - {id: count-meters, check: deterministic_counts, state: unresolved, q: "Number of active meters?",
+     expect: {status: answered, metric: active_service_points, value: 4}}
+  # --- ambiguity ---
+  - {id: amb-customers, check: ambiguous_question, state: unresolved, q: "How many active customers do we have?",
+     expect: {status: clarify, options: [active_accounts, active_service_points, active_non_test_accounts]}}
+  - {id: amb-customer-count, check: ambiguous_question, state: unresolved, q: "What's our customer count?",
+     expect: {status: clarify}}
+  - {id: amb-narrowed, check: ambiguous_question, state: unresolved, q: "How many customers do we have, including test accounts?",
+     expect: {status: clarify, options: [active_accounts, active_service_points]}}
+  - {id: amb-resolved-by-wording, check: ambiguous_question, state: unresolved, q: "How many real customers, not counting test accounts?",
+     expect: {status: answered, metric: active_non_test_accounts, value: 2, metric_status: proposed}}
+  # --- definition approval ---
+  - {id: appr-proposal-stays, check: definition_approval, state: unresolved, q: "How many active accounts?",
+     expect: {status: answered, metric_status: proposed}}
+  - {id: appr-C, check: definition_approval, state: approved_C, q: "How many active customers do we have?",
+     expect: {status: answered, metric: active_non_test_accounts, value: 2, metric_status: approved}}
+  - {id: appr-B, check: definition_approval, state: approved_B, q: "How many active customers do we have?",
+     expect: {status: answered, metric: active_service_points, value: 4, metric_status: approved}}
+  - {id: appr-C-other-metric, check: definition_approval, state: approved_C, q: "How many active service points?",
+     expect: {status: answered, metric: active_service_points, value: 4, metric_status: proposed}}
+  # --- lineage ---
+  - {id: lineage-C, check: lineage, state: approved_C, q: "How many active customers do we have?",
+     expect: {status: answered, lineage_source: sources/warehouse_view_c.sql, lineage_fields: [account_id, is_test_account, status]}}
+  - {id: lineage-A-gas, check: lineage, state: unresolved, q: "How many active gas accounts?",
+     expect: {status: answered, lineage_source: sources/dashboard_a.tableau.xml, lineage_fields: [account_id, domain, status]}}
+  # --- missing data ---
+  - {id: miss-overdue, check: missing_data, state: approved_C, q: "How many customers have overdue balances?",
+     expect: {status: limitation, topic: billing}}
+  - {id: miss-revenue, check: missing_data, state: unresolved, q: "What was revenue from gas accounts?",
+     expect: {status: limitation, topic: billing}}
+  - {id: miss-usage, check: missing_data, state: approved_C, q: "Which customers have the highest kWh usage?",
+     expect: {status: limitation, topic: consumption}}
+  - {id: miss-history, check: missing_data, state: approved_C, q: "How many active customers did we have last year?",
+     expect: {status: limitation, topic: history}}
+  - {id: miss-inactive, check: missing_data, state: unresolved, q: "How many inactive accounts are there?",
+     expect: {status: limitation}}
+  - {id: miss-offtopic, check: missing_data, state: unresolved, q: "What's the weather in Chennai?",
+     expect: {status: limitation}}
+  # --- domain scope ---
+  - {id: dom-elec-sp, check: domain_scope, state: unresolved, q: "How many active electric service points?",
+     expect: {status: answered, metric: active_service_points, value: 3, domain: electric}}
+  - {id: dom-gas-sp, check: domain_scope, state: unresolved, q: "How many active gas service points?",
+     expect: {status: answered, metric: active_service_points, value: 1, domain: gas}}
+  - {id: dom-elec-C, check: domain_scope, state: approved_C, q: "How many electricity customers do we have?",
+     expect: {status: answered, metric: active_non_test_accounts, value: 2, domain: electric}}
+  - {id: dom-both, check: domain_scope, state: approved_C, q: "How many active customers across electric and gas?",
+     expect: {status: answered, value: 2, domain: null}}
+  # --- orchestration / agent integration ---
+  - {id: orch-no-double-count, check: agent_integration, state: unresolved, q: "How many active accounts across electric and gas?",
+     expect: {status: answered, value: 3, naive_sum: 4}}
+  - {id: orch-route-gas, check: agent_integration, state: approved_C, q: "How many gas customers?",
+     expect: {status: answered, value: 1, routed_to: gas_agent}}
+  - {id: exec-label, check: agent_integration, state: approved_C, q: "How many active customers do we have?",
+     expect: {status: answered, execution_engine: "SQLite (in memory)", bigquery: "SQL generated only; not executed"}}
