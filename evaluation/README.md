@@ -1,6 +1,6 @@
 # Evaluation plan
 
-**Status:** Acceptance criteria only. No application evaluation has been run.
+**Status:** Run with the rules interpreter. Results: [RESULTS.md](RESULTS.md). Cases: [questions.yaml](questions.yaml) (specified behaviour) and [heldout.yaml](heldout.yaml) (paraphrases written after the grammar, run once). Re-run with `python scripts/evaluate.py [--set heldout] [--interpreter claude-code|ollama]`.
 
 | Check | Expected behaviour |
 | --- | --- |
@@ -12,4 +12,4 @@
 | Domain scope | An electric-only question excludes gas service points |
 | Agent integration | Distinguish real connector execution from simulation |
 
-When the application exists, publish the question set, reference answers, observed results, and failure examples. Measure latency and model usage only for runs that actually occur.
+Published for each run: the question set, reference answers, observed results, and failure examples. Model calls are counted only for runs that actually occur.

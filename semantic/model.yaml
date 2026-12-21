@@ -1,0 +1,33 @@
+# Semantic model for the fictional utility. Hand-written: the dataset, its fields and the business glossary.
+# Metric definitions are extracted from the source artifacts into metrics.yaml (see `edai extract`).
+dataset:
+  name: service_points
+  source: data/service_points.csv
+  grain: one row per service point
+  description: Snapshot of electric and gas service points and the accounts that hold them. Fictional.
+  fields:
+    service_point_id: {type: string, description: "Identifier of a metered connection (electric or gas).", key: true}
+    account_id: {type: string, description: "Billing account that holds the service point. One account can hold several."}
+    domain: {type: string, description: "Commodity of the service point.", values: [electric, gas]}
+    status: {type: string, description: "Connection status at the snapshot.", values: [active, inactive]}
+    is_test_account: {type: boolean, description: "True for accounts created for testing; not real customers."}
+
+dimensions:
+  domain:
+    field: domain
+    values: [electric, gas]
+    owner_agent: {electric: electric_agent, gas: gas_agent}
+
+glossary:
+  active_customer:
+    label: Active customer
+    synonyms: [active customers, customers, customer count, active customer count]
+    question: Does "customer" mean an account or a service point, and are test accounts excluded?
+    candidates: [active_accounts, active_service_points, active_non_test_accounts]
+
+# Data the fictional utility has but this demo does not hold. Questions about it get an explicit limitation.
+unavailable:
+  billing: {keywords: [overdue, balance, arrears, bill, billing, invoice, payment, debt, revenue, tariff], reason: "Billing data (balances, invoices, payments) is not loaded in this demo."}
+  consumption: {keywords: [consumption, usage, kwh, therm, meter read, reading], reason: "Meter readings and consumption are not loaded in this demo."}
+  history: {keywords: [last year, last month, trend, over time, growth, churn, since], reason: "The data is a single snapshot, so there is no history to compare."}
+  location: {keywords: [city, region, postcode, zip, district, address], reason: "Location attributes are not loaded in this demo."}

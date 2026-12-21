@@ -1,0 +1,2876 @@
+{
+ "interpreter": "rules",
+ "set": "questions",
+ "passed": 27,
+ "total": 27,
+ "model_calls": 0,
+ "seconds": 0.0,
+ "run_at": "2026-12-21",
+ "by_check": {
+  "deterministic_counts": [
+   4,
+   4
+  ],
+  "ambiguous_question": [
+   4,
+   4
+  ],
+  "definition_approval": [
+   4,
+   4
+  ],
+  "lineage": [
+   2,
+   2
+  ],
+  "missing_data": [
+   6,
+   6
+  ],
+  "domain_scope": [
+   4,
+   4
+  ],
+  "agent_integration": [
+   3,
+   3
+  ]
+ },
+ "cases": [
+  {
+   "id": "count-sp",
+   "check": "deterministic_counts",
+   "state": "unresolved",
+   "q": "How many active service points do we have?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_service_points",
+    "value": 4
+   },
+   "answer": {
+    "question": "How many active service points do we have?",
+    "status": "answered",
+    "text": "4: active service points, across electric and gas. This definition is an unreviewed proposal extracted from Dashboard B - Network operations / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "service_point",
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 4,
+    "metric": "active_service_points",
+    "metric_status": "proposed",
+    "definition": "Active service points",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active'",
+    "evidence": [
+     {
+      "service_point_id": "SP001",
+      "service_points": "SP001"
+     },
+     {
+      "service_point_id": "SP002",
+      "service_points": "SP002"
+     },
+     {
+      "service_point_id": "SP003",
+      "service_points": "SP003"
+     },
+     {
+      "service_point_id": "SP005",
+      "service_points": "SP005"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Power BI measure: Dashboard B - Network operations / Active Customers",
+      "detail": "Active Customers = CALCULATE ( DISTINCTCOUNT ( service_points[service_point_id] ), service_points[status] = \"active\" )",
+      "ref": "sources/dashboard_b.measures.dax",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_service_points`",
+      "detail": "count distinct service_point_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "service_point_id: Identifier of a metered connection (electric or gas).; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "service_point",
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_service_points where domain = 'electric'",
+      "detail": 3
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_service_points where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_service_points across domains (one query, distinct service_point_id)",
+      "detail": 4
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "count-acc",
+   "check": "deterministic_counts",
+   "state": "unresolved",
+   "q": "How many active accounts are there?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_accounts",
+    "value": 3
+   },
+   "answer": {
+    "question": "How many active accounts are there?",
+    "status": "answered",
+    "text": "3: distinct accounts with at least one active service point, across electric and gas. This definition is an unreviewed proposal extracted from Dashboard A - Customer overview / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "account",
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 3,
+    "metric": "active_accounts",
+    "metric_status": "proposed",
+    "definition": "Distinct accounts with at least one active service point",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active'",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     },
+     {
+      "account_id": "A004",
+      "service_points": "SP005"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Tableau calculated field: Dashboard A - Customer overview / Active Customers",
+      "detail": "COUNTD(IF [status] = 'active' THEN [account_id] END)",
+      "ref": "sources/dashboard_a.tableau.xml",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_accounts`",
+      "detail": "count distinct account_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "account",
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_accounts where domain = 'electric'",
+      "detail": 3
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_accounts across domains (one query, distinct account_id)",
+      "detail": 3
+     }
+    ],
+    "options": [],
+    "notes": [
+     "Adding the electric (3) and gas (1) answers would give 4: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "count-acc-nontest",
+   "check": "deterministic_counts",
+   "state": "unresolved",
+   "q": "Count active accounts excluding test accounts",
+   "expect": {
+    "status": "answered",
+    "metric": "active_non_test_accounts",
+    "value": 2
+   },
+   "answer": {
+    "question": "Count active accounts excluding test accounts",
+    "status": "answered",
+    "text": "2: distinct accounts with at least one active service point, excluding test accounts, across electric and gas. This definition is an unreviewed proposal extracted from reporting.v_active_customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "account",
+     "exclude_test": true,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 2,
+    "metric": "active_non_test_accounts",
+    "metric_status": "proposed",
+    "definition": "Distinct accounts with at least one active service point, excluding test accounts",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Warehouse view: reporting.v_active_customers",
+      "detail": "CREATE VIEW reporting.v_active_customers AS SELECT COUNT(DISTINCT account_id) AS active_customers FROM service_points WHERE status = 'active' AND is_test_account = FALSE;",
+      "ref": "sources/warehouse_view_c.sql",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_non_test_accounts`",
+      "detail": "count distinct account_id where status = 'active' and is_test_account = False",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; is_test_account: True for accounts created for testing; not real customers.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "account",
+       "exclude_test": true,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_non_test_accounts where domain = 'electric'",
+      "detail": 2
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_non_test_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_non_test_accounts across domains (one query, distinct account_id)",
+      "detail": 2
+     }
+    ],
+    "options": [],
+    "notes": [
+     "Adding the electric (2) and gas (1) answers would give 3: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "count-meters",
+   "check": "deterministic_counts",
+   "state": "unresolved",
+   "q": "Number of active meters?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_service_points",
+    "value": 4
+   },
+   "answer": {
+    "question": "Number of active meters?",
+    "status": "answered",
+    "text": "4: active service points, across electric and gas. This definition is an unreviewed proposal extracted from Dashboard B - Network operations / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "service_point",
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 4,
+    "metric": "active_service_points",
+    "metric_status": "proposed",
+    "definition": "Active service points",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active'",
+    "evidence": [
+     {
+      "service_point_id": "SP001",
+      "service_points": "SP001"
+     },
+     {
+      "service_point_id": "SP002",
+      "service_points": "SP002"
+     },
+     {
+      "service_point_id": "SP003",
+      "service_points": "SP003"
+     },
+     {
+      "service_point_id": "SP005",
+      "service_points": "SP005"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Power BI measure: Dashboard B - Network operations / Active Customers",
+      "detail": "Active Customers = CALCULATE ( DISTINCTCOUNT ( service_points[service_point_id] ), service_points[status] = \"active\" )",
+      "ref": "sources/dashboard_b.measures.dax",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_service_points`",
+      "detail": "count distinct service_point_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "service_point_id: Identifier of a metered connection (electric or gas).; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "service_point",
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_service_points where domain = 'electric'",
+      "detail": 3
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_service_points where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_service_points across domains (one query, distinct service_point_id)",
+      "detail": 4
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "amb-customers",
+   "check": "ambiguous_question",
+   "state": "unresolved",
+   "q": "How many active customers do we have?",
+   "expect": {
+    "status": "clarify",
+    "options": [
+     "active_accounts",
+     "active_service_points",
+     "active_non_test_accounts"
+    ]
+   },
+   "answer": {
+    "question": "How many active customers do we have?",
+    "status": "clarify",
+    "text": "'Active customer' has more than one definition in use, and none is approved yet. Does \"customer\" mean an account or a service point, and are test accounts excluded? The candidates give: distinct accounts with at least one active service point = 3; active service points = 4; distinct accounts with at least one active service point, excluding test accounts = 2.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "supervisor",
+      "action": "clarify",
+      "detail": [
+       "active_accounts",
+       "active_service_points",
+       "active_non_test_accounts"
+      ]
+     }
+    ],
+    "options": [
+     {
+      "metric": "active_accounts",
+      "description": "Distinct accounts with at least one active service point",
+      "source": "Dashboard A - Customer overview / Active Customers",
+      "value": 3
+     },
+     {
+      "metric": "active_service_points",
+      "description": "Active service points",
+      "source": "Dashboard B - Network operations / Active Customers",
+      "value": 4
+     },
+     {
+      "metric": "active_non_test_accounts",
+      "description": "Distinct accounts with at least one active service point, excluding test accounts",
+      "source": "reporting.v_active_customers",
+      "value": 2
+     }
+    ],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "amb-customer-count",
+   "check": "ambiguous_question",
+   "state": "unresolved",
+   "q": "What's our customer count?",
+   "expect": {
+    "status": "clarify"
+   },
+   "answer": {
+    "question": "What's our customer count?",
+    "status": "clarify",
+    "text": "'Active customer' has more than one definition in use, and none is approved yet. Does \"customer\" mean an account or a service point, and are test accounts excluded? The candidates give: distinct accounts with at least one active service point = 3; active service points = 4; distinct accounts with at least one active service point, excluding test accounts = 2.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "supervisor",
+      "action": "clarify",
+      "detail": [
+       "active_accounts",
+       "active_service_points",
+       "active_non_test_accounts"
+      ]
+     }
+    ],
+    "options": [
+     {
+      "metric": "active_accounts",
+      "description": "Distinct accounts with at least one active service point",
+      "source": "Dashboard A - Customer overview / Active Customers",
+      "value": 3
+     },
+     {
+      "metric": "active_service_points",
+      "description": "Active service points",
+      "source": "Dashboard B - Network operations / Active Customers",
+      "value": 4
+     },
+     {
+      "metric": "active_non_test_accounts",
+      "description": "Distinct accounts with at least one active service point, excluding test accounts",
+      "source": "reporting.v_active_customers",
+      "value": 2
+     }
+    ],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "amb-narrowed",
+   "check": "ambiguous_question",
+   "state": "unresolved",
+   "q": "How many customers do we have, including test accounts?",
+   "expect": {
+    "status": "clarify",
+    "options": [
+     "active_accounts",
+     "active_service_points"
+    ]
+   },
+   "answer": {
+    "question": "How many customers do we have, including test accounts?",
+    "status": "clarify",
+    "text": "'Active customer' has more than one definition in use, and none is approved yet. Does \"customer\" mean an account or a service point, and are test accounts excluded? The candidates give: distinct accounts with at least one active service point = 3; active service points = 4.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": false,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": false,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "supervisor",
+      "action": "clarify",
+      "detail": [
+       "active_accounts",
+       "active_service_points"
+      ]
+     }
+    ],
+    "options": [
+     {
+      "metric": "active_accounts",
+      "description": "Distinct accounts with at least one active service point",
+      "source": "Dashboard A - Customer overview / Active Customers",
+      "value": 3
+     },
+     {
+      "metric": "active_service_points",
+      "description": "Active service points",
+      "source": "Dashboard B - Network operations / Active Customers",
+      "value": 4
+     }
+    ],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "amb-resolved-by-wording",
+   "check": "ambiguous_question",
+   "state": "unresolved",
+   "q": "How many real customers, not counting test accounts?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_non_test_accounts",
+    "value": 2,
+    "metric_status": "proposed"
+   },
+   "answer": {
+    "question": "How many real customers, not counting test accounts?",
+    "status": "answered",
+    "text": "2: distinct accounts with at least one active service point, excluding test accounts, across electric and gas. This definition is an unreviewed proposal extracted from reporting.v_active_customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": true,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 2,
+    "metric": "active_non_test_accounts",
+    "metric_status": "proposed",
+    "definition": "Distinct accounts with at least one active service point, excluding test accounts",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Warehouse view: reporting.v_active_customers",
+      "detail": "CREATE VIEW reporting.v_active_customers AS SELECT COUNT(DISTINCT account_id) AS active_customers FROM service_points WHERE status = 'active' AND is_test_account = FALSE;",
+      "ref": "sources/warehouse_view_c.sql",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_non_test_accounts`",
+      "detail": "count distinct account_id where status = 'active' and is_test_account = False",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; is_test_account: True for accounts created for testing; not real customers.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": true,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_non_test_accounts where domain = 'electric'",
+      "detail": 2
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_non_test_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_non_test_accounts across domains (one query, distinct account_id)",
+      "detail": 2
+     }
+    ],
+    "options": [],
+    "notes": [
+     "'Active customer' has no approved definition yet; your wording matches only one proposal, so this answer uses that proposal.",
+     "Adding the electric (2) and gas (1) answers would give 3: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "appr-proposal-stays",
+   "check": "definition_approval",
+   "state": "unresolved",
+   "q": "How many active accounts?",
+   "expect": {
+    "status": "answered",
+    "metric_status": "proposed"
+   },
+   "answer": {
+    "question": "How many active accounts?",
+    "status": "answered",
+    "text": "3: distinct accounts with at least one active service point, across electric and gas. This definition is an unreviewed proposal extracted from Dashboard A - Customer overview / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "account",
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 3,
+    "metric": "active_accounts",
+    "metric_status": "proposed",
+    "definition": "Distinct accounts with at least one active service point",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active'",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     },
+     {
+      "account_id": "A004",
+      "service_points": "SP005"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Tableau calculated field: Dashboard A - Customer overview / Active Customers",
+      "detail": "COUNTD(IF [status] = 'active' THEN [account_id] END)",
+      "ref": "sources/dashboard_a.tableau.xml",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_accounts`",
+      "detail": "count distinct account_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "account",
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_accounts where domain = 'electric'",
+      "detail": 3
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_accounts across domains (one query, distinct account_id)",
+      "detail": 3
+     }
+    ],
+    "options": [],
+    "notes": [
+     "Adding the electric (3) and gas (1) answers would give 4: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "appr-C",
+   "check": "definition_approval",
+   "state": "approved_C",
+   "q": "How many active customers do we have?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_non_test_accounts",
+    "value": 2,
+    "metric_status": "approved"
+   },
+   "answer": {
+    "question": "How many active customers do we have?",
+    "status": "answered",
+    "text": "2: distinct accounts with at least one active service point, excluding test accounts, across electric and gas. This is the approved definition.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 2,
+    "metric": "active_non_test_accounts",
+    "metric_status": "approved",
+    "definition": "Distinct accounts with at least one active service point, excluding test accounts",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Warehouse view: reporting.v_active_customers",
+      "detail": "CREATE VIEW reporting.v_active_customers AS SELECT COUNT(DISTINCT account_id) AS active_customers FROM service_points WHERE status = 'active' AND is_test_account = FALSE;",
+      "ref": "sources/warehouse_view_c.sql",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_non_test_accounts`",
+      "detail": "count distinct account_id where status = 'active' and is_test_account = False",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Approved for: active_customer",
+      "detail": "approved",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; is_test_account: True for accounts created for testing; not real customers.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_non_test_accounts where domain = 'electric'",
+      "detail": 2
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_non_test_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_non_test_accounts across domains (one query, distinct account_id)",
+      "detail": 2
+     }
+    ],
+    "options": [],
+    "notes": [
+     "Adding the electric (2) and gas (1) answers would give 3: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "appr-B",
+   "check": "definition_approval",
+   "state": "approved_B",
+   "q": "How many active customers do we have?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_service_points",
+    "value": 4,
+    "metric_status": "approved"
+   },
+   "answer": {
+    "question": "How many active customers do we have?",
+    "status": "answered",
+    "text": "4: active service points, across electric and gas. This is the approved definition.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 4,
+    "metric": "active_service_points",
+    "metric_status": "approved",
+    "definition": "Active service points",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active'",
+    "evidence": [
+     {
+      "service_point_id": "SP001",
+      "service_points": "SP001"
+     },
+     {
+      "service_point_id": "SP002",
+      "service_points": "SP002"
+     },
+     {
+      "service_point_id": "SP003",
+      "service_points": "SP003"
+     },
+     {
+      "service_point_id": "SP005",
+      "service_points": "SP005"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Power BI measure: Dashboard B - Network operations / Active Customers",
+      "detail": "Active Customers = CALCULATE ( DISTINCTCOUNT ( service_points[service_point_id] ), service_points[status] = \"active\" )",
+      "ref": "sources/dashboard_b.measures.dax",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_service_points`",
+      "detail": "count distinct service_point_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Approved for: active_customer",
+      "detail": "approved",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "service_point_id: Identifier of a metered connection (electric or gas).; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_service_points where domain = 'electric'",
+      "detail": 3
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_service_points where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_service_points across domains (one query, distinct service_point_id)",
+      "detail": 4
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "appr-C-other-metric",
+   "check": "definition_approval",
+   "state": "approved_C",
+   "q": "How many active service points?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_service_points",
+    "value": 4,
+    "metric_status": "proposed"
+   },
+   "answer": {
+    "question": "How many active service points?",
+    "status": "answered",
+    "text": "4: active service points, across electric and gas. This definition is an unreviewed proposal extracted from Dashboard B - Network operations / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "service_point",
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 4,
+    "metric": "active_service_points",
+    "metric_status": "proposed",
+    "definition": "Active service points",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active'",
+    "evidence": [
+     {
+      "service_point_id": "SP001",
+      "service_points": "SP001"
+     },
+     {
+      "service_point_id": "SP002",
+      "service_points": "SP002"
+     },
+     {
+      "service_point_id": "SP003",
+      "service_points": "SP003"
+     },
+     {
+      "service_point_id": "SP005",
+      "service_points": "SP005"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Power BI measure: Dashboard B - Network operations / Active Customers",
+      "detail": "Active Customers = CALCULATE ( DISTINCTCOUNT ( service_points[service_point_id] ), service_points[status] = \"active\" )",
+      "ref": "sources/dashboard_b.measures.dax",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_service_points`",
+      "detail": "count distinct service_point_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "service_point_id: Identifier of a metered connection (electric or gas).; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "service_point",
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_service_points where domain = 'electric'",
+      "detail": 3
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_service_points where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_service_points across domains (one query, distinct service_point_id)",
+      "detail": 4
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "lineage-C",
+   "check": "lineage",
+   "state": "approved_C",
+   "q": "How many active customers do we have?",
+   "expect": {
+    "status": "answered",
+    "lineage_source": "sources/warehouse_view_c.sql",
+    "lineage_fields": [
+     "account_id",
+     "is_test_account",
+     "status"
+    ]
+   },
+   "answer": {
+    "question": "How many active customers do we have?",
+    "status": "answered",
+    "text": "2: distinct accounts with at least one active service point, excluding test accounts, across electric and gas. This is the approved definition.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 2,
+    "metric": "active_non_test_accounts",
+    "metric_status": "approved",
+    "definition": "Distinct accounts with at least one active service point, excluding test accounts",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Warehouse view: reporting.v_active_customers",
+      "detail": "CREATE VIEW reporting.v_active_customers AS SELECT COUNT(DISTINCT account_id) AS active_customers FROM service_points WHERE status = 'active' AND is_test_account = FALSE;",
+      "ref": "sources/warehouse_view_c.sql",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_non_test_accounts`",
+      "detail": "count distinct account_id where status = 'active' and is_test_account = False",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Approved for: active_customer",
+      "detail": "approved",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; is_test_account: True for accounts created for testing; not real customers.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_non_test_accounts where domain = 'electric'",
+      "detail": 2
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_non_test_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_non_test_accounts across domains (one query, distinct account_id)",
+      "detail": 2
+     }
+    ],
+    "options": [],
+    "notes": [
+     "Adding the electric (2) and gas (1) answers would give 3: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "lineage-A-gas",
+   "check": "lineage",
+   "state": "unresolved",
+   "q": "How many active gas accounts?",
+   "expect": {
+    "status": "answered",
+    "lineage_source": "sources/dashboard_a.tableau.xml",
+    "lineage_fields": [
+     "account_id",
+     "domain",
+     "status"
+    ]
+   },
+   "answer": {
+    "question": "How many active gas accounts?",
+    "status": "answered",
+    "text": "1: distinct accounts with at least one active service point, counting gas service points only. This definition is an unreviewed proposal extracted from Dashboard A - Customer overview / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "account",
+     "exclude_test": null,
+     "domain": "gas",
+     "topic": null,
+     "reason": null
+    },
+    "value": 1,
+    "metric": "active_accounts",
+    "metric_status": "proposed",
+    "definition": "Distinct accounts with at least one active service point",
+    "domain": "gas",
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND domain = 'gas'",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP002"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Tableau calculated field: Dashboard A - Customer overview / Active Customers",
+      "detail": "COUNTD(IF [status] = 'active' THEN [account_id] END)",
+      "ref": "sources/dashboard_a.tableau.xml",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_accounts`",
+      "detail": "count distinct account_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "question filter",
+      "label": "Filter from the question",
+      "detail": "domain = 'gas'"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; domain: Commodity of the service point.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND domain = 'gas'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "account",
+       "exclude_test": null,
+       "domain": "gas",
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "supervisor",
+      "action": "route to gas_agent"
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_accounts where domain = 'gas'",
+      "detail": 1
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "miss-overdue",
+   "check": "missing_data",
+   "state": "approved_C",
+   "q": "How many customers have overdue balances?",
+   "expect": {
+    "status": "limitation",
+    "topic": "billing"
+   },
+   "answer": {
+    "question": "How many customers have overdue balances?",
+    "status": "limitation",
+    "text": "I can't answer that: Billing data (balances, invoices, payments) is not loaded in this demo. I can count active accounts and service points, by electric or gas.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "unavailable",
+     "term": null,
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": "billing",
+     "reason": null
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "unavailable",
+       "term": null,
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": "billing",
+       "reason": null
+      }
+     }
+    ],
+    "options": [],
+    "notes": [
+     "unavailable: billing"
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "miss-revenue",
+   "check": "missing_data",
+   "state": "unresolved",
+   "q": "What was revenue from gas accounts?",
+   "expect": {
+    "status": "limitation",
+    "topic": "billing"
+   },
+   "answer": {
+    "question": "What was revenue from gas accounts?",
+    "status": "limitation",
+    "text": "I can't answer that: Billing data (balances, invoices, payments) is not loaded in this demo. I can count active accounts and service points, by electric or gas.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "unavailable",
+     "term": null,
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": "billing",
+     "reason": null
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "unavailable",
+       "term": null,
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": "billing",
+       "reason": null
+      }
+     }
+    ],
+    "options": [],
+    "notes": [
+     "unavailable: billing"
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "miss-usage",
+   "check": "missing_data",
+   "state": "approved_C",
+   "q": "Which customers have the highest kWh usage?",
+   "expect": {
+    "status": "limitation",
+    "topic": "consumption"
+   },
+   "answer": {
+    "question": "Which customers have the highest kWh usage?",
+    "status": "limitation",
+    "text": "I can't answer that: Meter readings and consumption are not loaded in this demo. I can count active accounts and service points, by electric or gas.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "unavailable",
+     "term": null,
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": "consumption",
+     "reason": null
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "unavailable",
+       "term": null,
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": "consumption",
+       "reason": null
+      }
+     }
+    ],
+    "options": [],
+    "notes": [
+     "unavailable: consumption"
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "miss-history",
+   "check": "missing_data",
+   "state": "approved_C",
+   "q": "How many active customers did we have last year?",
+   "expect": {
+    "status": "limitation",
+    "topic": "history"
+   },
+   "answer": {
+    "question": "How many active customers did we have last year?",
+    "status": "limitation",
+    "text": "I can't answer that: The data is a single snapshot, so there is no history to compare. I can count active accounts and service points, by electric or gas.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "unavailable",
+     "term": null,
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": "history",
+     "reason": null
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "unavailable",
+       "term": null,
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": "history",
+       "reason": null
+      }
+     }
+    ],
+    "options": [],
+    "notes": [
+     "unavailable: history"
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "miss-inactive",
+   "check": "missing_data",
+   "state": "unresolved",
+   "q": "How many inactive accounts are there?",
+   "expect": {
+    "status": "limitation"
+   },
+   "answer": {
+    "question": "How many inactive accounts are there?",
+    "status": "limitation",
+    "text": "That is outside what this model defines. Only active counts are defined in the semantic model. I can count active accounts and service points, by electric or gas.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "unsupported",
+     "term": null,
+     "grain": "account",
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": "Only active counts are defined in the semantic model."
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "unsupported",
+       "term": null,
+       "grain": "account",
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": "Only active counts are defined in the semantic model."
+      }
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "miss-offtopic",
+   "check": "missing_data",
+   "state": "unresolved",
+   "q": "What's the weather in Chennai?",
+   "expect": {
+    "status": "limitation"
+   },
+   "answer": {
+    "question": "What's the weather in Chennai?",
+    "status": "limitation",
+    "text": "That is outside what this model defines. The question does not name a metric this model defines (customers, accounts or service points). I can count active accounts and service points, by electric or gas.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "unsupported",
+     "term": null,
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": "The question does not name a metric this model defines (customers, accounts or service points)."
+    },
+    "value": null,
+    "metric": null,
+    "metric_status": null,
+    "definition": null,
+    "domain": null,
+    "sql": null,
+    "evidence": [],
+    "lineage": [],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "unsupported",
+       "term": null,
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": "The question does not name a metric this model defines (customers, accounts or service points)."
+      }
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "dom-elec-sp",
+   "check": "domain_scope",
+   "state": "unresolved",
+   "q": "How many active electric service points?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_service_points",
+    "value": 3,
+    "domain": "electric"
+   },
+   "answer": {
+    "question": "How many active electric service points?",
+    "status": "answered",
+    "text": "3: active service points, counting electric service points only. This definition is an unreviewed proposal extracted from Dashboard B - Network operations / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "service_point",
+     "exclude_test": null,
+     "domain": "electric",
+     "topic": null,
+     "reason": null
+    },
+    "value": 3,
+    "metric": "active_service_points",
+    "metric_status": "proposed",
+    "definition": "Active service points",
+    "domain": "electric",
+    "sql": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active' AND domain = 'electric'",
+    "evidence": [
+     {
+      "service_point_id": "SP001",
+      "service_points": "SP001"
+     },
+     {
+      "service_point_id": "SP003",
+      "service_points": "SP003"
+     },
+     {
+      "service_point_id": "SP005",
+      "service_points": "SP005"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Power BI measure: Dashboard B - Network operations / Active Customers",
+      "detail": "Active Customers = CALCULATE ( DISTINCTCOUNT ( service_points[service_point_id] ), service_points[status] = \"active\" )",
+      "ref": "sources/dashboard_b.measures.dax",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_service_points`",
+      "detail": "count distinct service_point_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "question filter",
+      "label": "Filter from the question",
+      "detail": "domain = 'electric'"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "domain: Commodity of the service point.; service_point_id: Identifier of a metered connection (electric or gas).; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active' AND domain = 'electric'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "service_point",
+       "exclude_test": null,
+       "domain": "electric",
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "supervisor",
+      "action": "route to electric_agent"
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_service_points where domain = 'electric'",
+      "detail": 3
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "dom-gas-sp",
+   "check": "domain_scope",
+   "state": "unresolved",
+   "q": "How many active gas service points?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_service_points",
+    "value": 1,
+    "domain": "gas"
+   },
+   "answer": {
+    "question": "How many active gas service points?",
+    "status": "answered",
+    "text": "1: active service points, counting gas service points only. This definition is an unreviewed proposal extracted from Dashboard B - Network operations / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "service_point",
+     "exclude_test": null,
+     "domain": "gas",
+     "topic": null,
+     "reason": null
+    },
+    "value": 1,
+    "metric": "active_service_points",
+    "metric_status": "proposed",
+    "definition": "Active service points",
+    "domain": "gas",
+    "sql": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active' AND domain = 'gas'",
+    "evidence": [
+     {
+      "service_point_id": "SP002",
+      "service_points": "SP002"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Power BI measure: Dashboard B - Network operations / Active Customers",
+      "detail": "Active Customers = CALCULATE ( DISTINCTCOUNT ( service_points[service_point_id] ), service_points[status] = \"active\" )",
+      "ref": "sources/dashboard_b.measures.dax",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_service_points`",
+      "detail": "count distinct service_point_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "question filter",
+      "label": "Filter from the question",
+      "detail": "domain = 'gas'"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "domain: Commodity of the service point.; service_point_id: Identifier of a metered connection (electric or gas).; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT service_point_id) AS value\nFROM service_points\nWHERE status = 'active' AND domain = 'gas'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "service_point",
+       "exclude_test": null,
+       "domain": "gas",
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "supervisor",
+      "action": "route to gas_agent"
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_service_points where domain = 'gas'",
+      "detail": 1
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "dom-elec-C",
+   "check": "domain_scope",
+   "state": "approved_C",
+   "q": "How many electricity customers do we have?",
+   "expect": {
+    "status": "answered",
+    "metric": "active_non_test_accounts",
+    "value": 2,
+    "domain": "electric"
+   },
+   "answer": {
+    "question": "How many electricity customers do we have?",
+    "status": "answered",
+    "text": "2: distinct accounts with at least one active service point, excluding test accounts, counting electric service points only. This is the approved definition.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": "electric",
+     "topic": null,
+     "reason": null
+    },
+    "value": 2,
+    "metric": "active_non_test_accounts",
+    "metric_status": "approved",
+    "definition": "Distinct accounts with at least one active service point, excluding test accounts",
+    "domain": "electric",
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0 AND domain = 'electric'",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Warehouse view: reporting.v_active_customers",
+      "detail": "CREATE VIEW reporting.v_active_customers AS SELECT COUNT(DISTINCT account_id) AS active_customers FROM service_points WHERE status = 'active' AND is_test_account = FALSE;",
+      "ref": "sources/warehouse_view_c.sql",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_non_test_accounts`",
+      "detail": "count distinct account_id where status = 'active' and is_test_account = False",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Approved for: active_customer",
+      "detail": "approved",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "question filter",
+      "label": "Filter from the question",
+      "detail": "domain = 'electric'"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; domain: Commodity of the service point.; is_test_account: True for accounts created for testing; not real customers.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0 AND domain = 'electric'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": "electric",
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "supervisor",
+      "action": "route to electric_agent"
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_non_test_accounts where domain = 'electric'",
+      "detail": 2
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "dom-both",
+   "check": "domain_scope",
+   "state": "approved_C",
+   "q": "How many active customers across electric and gas?",
+   "expect": {
+    "status": "answered",
+    "value": 2,
+    "domain": null
+   },
+   "answer": {
+    "question": "How many active customers across electric and gas?",
+    "status": "answered",
+    "text": "2: distinct accounts with at least one active service point, excluding test accounts, across electric and gas. This is the approved definition.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 2,
+    "metric": "active_non_test_accounts",
+    "metric_status": "approved",
+    "definition": "Distinct accounts with at least one active service point, excluding test accounts",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Warehouse view: reporting.v_active_customers",
+      "detail": "CREATE VIEW reporting.v_active_customers AS SELECT COUNT(DISTINCT account_id) AS active_customers FROM service_points WHERE status = 'active' AND is_test_account = FALSE;",
+      "ref": "sources/warehouse_view_c.sql",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_non_test_accounts`",
+      "detail": "count distinct account_id where status = 'active' and is_test_account = False",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Approved for: active_customer",
+      "detail": "approved",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; is_test_account: True for accounts created for testing; not real customers.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_non_test_accounts where domain = 'electric'",
+      "detail": 2
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_non_test_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_non_test_accounts across domains (one query, distinct account_id)",
+      "detail": 2
+     }
+    ],
+    "options": [],
+    "notes": [
+     "Adding the electric (2) and gas (1) answers would give 3: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "orch-no-double-count",
+   "check": "agent_integration",
+   "state": "unresolved",
+   "q": "How many active accounts across electric and gas?",
+   "expect": {
+    "status": "answered",
+    "value": 3,
+    "naive_sum": 4
+   },
+   "answer": {
+    "question": "How many active accounts across electric and gas?",
+    "status": "answered",
+    "text": "3: distinct accounts with at least one active service point, across electric and gas. This definition is an unreviewed proposal extracted from Dashboard A - Customer overview / Active Customers.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": null,
+     "grain": "account",
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 3,
+    "metric": "active_accounts",
+    "metric_status": "proposed",
+    "definition": "Distinct accounts with at least one active service point",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active'",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     },
+     {
+      "account_id": "A004",
+      "service_points": "SP005"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Tableau calculated field: Dashboard A - Customer overview / Active Customers",
+      "detail": "COUNTD(IF [status] = 'active' THEN [account_id] END)",
+      "ref": "sources/dashboard_a.tableau.xml",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_accounts`",
+      "detail": "count distinct account_id where status = 'active'",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Not approved (proposal)",
+      "detail": "proposed",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": null,
+       "grain": "account",
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_accounts where domain = 'electric'",
+      "detail": 3
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_accounts across domains (one query, distinct account_id)",
+      "detail": 3
+     }
+    ],
+    "options": [],
+    "notes": [
+     "Adding the electric (3) and gas (1) answers would give 4: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "orch-route-gas",
+   "check": "agent_integration",
+   "state": "approved_C",
+   "q": "How many gas customers?",
+   "expect": {
+    "status": "answered",
+    "value": 1,
+    "routed_to": "gas_agent"
+   },
+   "answer": {
+    "question": "How many gas customers?",
+    "status": "answered",
+    "text": "1: distinct accounts with at least one active service point, excluding test accounts, counting gas service points only. This is the approved definition.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": "gas",
+     "topic": null,
+     "reason": null
+    },
+    "value": 1,
+    "metric": "active_non_test_accounts",
+    "metric_status": "approved",
+    "definition": "Distinct accounts with at least one active service point, excluding test accounts",
+    "domain": "gas",
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0 AND domain = 'gas'",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP002"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Warehouse view: reporting.v_active_customers",
+      "detail": "CREATE VIEW reporting.v_active_customers AS SELECT COUNT(DISTINCT account_id) AS active_customers FROM service_points WHERE status = 'active' AND is_test_account = FALSE;",
+      "ref": "sources/warehouse_view_c.sql",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_non_test_accounts`",
+      "detail": "count distinct account_id where status = 'active' and is_test_account = False",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Approved for: active_customer",
+      "detail": "approved",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "question filter",
+      "label": "Filter from the question",
+      "detail": "domain = 'gas'"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; domain: Commodity of the service point.; is_test_account: True for accounts created for testing; not real customers.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0 AND domain = 'gas'"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": "gas",
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "supervisor",
+      "action": "route to gas_agent"
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_non_test_accounts where domain = 'gas'",
+      "detail": 1
+     }
+    ],
+    "options": [],
+    "notes": [],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  },
+  {
+   "id": "exec-label",
+   "check": "agent_integration",
+   "state": "approved_C",
+   "q": "How many active customers do we have?",
+   "expect": {
+    "status": "answered",
+    "execution_engine": "SQLite (in memory)",
+    "bigquery": "SQL generated only; not executed"
+   },
+   "answer": {
+    "question": "How many active customers do we have?",
+    "status": "answered",
+    "text": "2: distinct accounts with at least one active service point, excluding test accounts, across electric and gas. This is the approved definition.",
+    "interpreter": "rules",
+    "intent": {
+     "kind": "count",
+     "term": "active_customer",
+     "grain": null,
+     "exclude_test": null,
+     "domain": null,
+     "topic": null,
+     "reason": null
+    },
+    "value": 2,
+    "metric": "active_non_test_accounts",
+    "metric_status": "approved",
+    "definition": "Distinct accounts with at least one active service point, excluding test accounts",
+    "domain": null,
+    "sql": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0",
+    "evidence": [
+     {
+      "account_id": "A001",
+      "service_points": "SP001,SP002"
+     },
+     {
+      "account_id": "A002",
+      "service_points": "SP003"
+     }
+    ],
+    "lineage": [
+     {
+      "step": "source",
+      "label": "Warehouse view: reporting.v_active_customers",
+      "detail": "CREATE VIEW reporting.v_active_customers AS SELECT COUNT(DISTINCT account_id) AS active_customers FROM service_points WHERE status = 'active' AND is_test_account = FALSE;",
+      "ref": "sources/warehouse_view_c.sql",
+      "simulated": true
+     },
+     {
+      "step": "extracted",
+      "label": "Proposed metric `active_non_test_accounts`",
+      "detail": "count distinct account_id where status = 'active' and is_test_account = False",
+      "ref": "semantic/metrics.yaml"
+     },
+     {
+      "step": "review",
+      "label": "Approved for: active_customer",
+      "detail": "approved",
+      "ref": "semantic/reviews.json"
+     },
+     {
+      "step": "fields",
+      "label": "Source fields",
+      "detail": "account_id: Billing account that holds the service point. One account can hold several.; is_test_account: True for accounts created for testing; not real customers.; status: Connection status at the snapshot.",
+      "ref": "data/service_points.csv"
+     },
+     {
+      "step": "query",
+      "label": "Executed SQL (SQLite over the CSV)",
+      "detail": "SELECT COUNT(DISTINCT account_id) AS value\nFROM service_points\nWHERE status = 'active' AND is_test_account = 0"
+     }
+    ],
+    "trace": [
+     {
+      "agent": "supervisor",
+      "action": "interpret question (rules)"
+     },
+     {
+      "agent": "supervisor",
+      "action": "intent",
+      "detail": {
+       "kind": "count",
+       "term": "active_customer",
+       "grain": null,
+       "exclude_test": null,
+       "domain": null,
+       "topic": null,
+       "reason": null
+      }
+     },
+     {
+      "agent": "electric_agent",
+      "action": "active_non_test_accounts where domain = 'electric'",
+      "detail": 2
+     },
+     {
+      "agent": "gas_agent",
+      "action": "active_non_test_accounts where domain = 'gas'",
+      "detail": 1
+     },
+     {
+      "agent": "supervisor",
+      "action": "active_non_test_accounts across domains (one query, distinct account_id)",
+      "detail": 2
+     }
+    ],
+    "options": [],
+    "notes": [
+     "Adding the electric (2) and gas (1) answers would give 3: A001 holds both, so the total is computed once across domains."
+    ],
+    "execution": {
+     "engine": "SQLite (in memory)",
+     "data": "data/service_points.csv (synthetic)",
+     "source_artifacts": "simulated",
+     "bigquery": "SQL generated only; not executed"
+    }
+   },
+   "fails": [],
+   "seconds": 0.0
+  }
+ ]
+}
