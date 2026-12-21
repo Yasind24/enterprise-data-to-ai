@@ -87,7 +87,7 @@ def write_markdown(results: dict[str, dict]) -> Path:
              "grammar, so a perfect score there shows the pipeline behaves as specified, not that the grammar "
              "understands language. The held-out set (`heldout.yaml`) was written after the grammar was finished "
              "and run once without tuning; it is the honest measure of a keyword interpreter. "
-             "A model-backed interpreter (Claude Code or a local Ollama model) has not been evaluated yet.", ""]
+             "Model-backed runs (Claude Code) were run once on both sets, with no prompt or question changes afterwards.", ""]
     lines += ["| Interpreter | Passed | Calls to a model | Run at |", "| --- | --- | --- | --- |"]
     for name, r in results.items():
         lines.append(f"| {name} | {r['passed']}/{r['total']} | {r['model_calls']} | {r['run_at']} |")

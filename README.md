@@ -97,7 +97,9 @@ See [evaluation/RESULTS.md](evaluation/RESULTS.md). The rules interpreter passes
 shows the pipeline behaves as designed. On 10 held-out paraphrases, written afterwards and run once without
 tuning, it passes **4**. It misses phrasing like “who owes us money?” and follow-ups like “and for natural gas?”,
 and it reads “billing accounts” as a billing question. Worse, it answers “dual-fuel customers” with the total
-customer count. That gap is the case for a model-backed interpreter, which has not been evaluated yet.
+customer count. That gap is the case for a model-backed interpreter. Claude Code (Sonnet), run once with no tuning,
+passes **8/10** held-out and **26/27** specified cases. Its misses are refusals, not wrong numbers: it declines
+“and for natural gas?” without context, and treats “meters” and “premises” as undefined rather than as service points.
 
 ### What is real, simulated or planned
 
